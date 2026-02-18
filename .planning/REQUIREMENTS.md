@@ -1,0 +1,90 @@
+# Requirements: Audio to Lyrics PDF
+
+**Defined:** 2026-02-18
+**Core Value:** Given a YouTube link, produce a formatted lyrics PDF — zero setup friction: git clone → docker compose up → done.
+
+## v1 Requirements
+
+### Pipeline
+
+- [ ] **PIPE-01**: User can paste a single YouTube song URL and receive a lyrics PDF
+- [ ] **PIPE-02**: Output is always one PDF by default — single song URL produces one PDF, playlist URL produces one combined PDF with all songs in order
+- [ ] **PIPE-03**: User can opt into one PDF per song (via flag or UI toggle) — only relevant for playlist input
+- [ ] **PIPE-04**: System shows real-time transcription progress during processing (not a silent hang)
+- [ ] **PIPE-05**: System auto-detects song language; user can override with a language setting
+
+### Web UI
+
+- [ ] **UI-01**: User can access a local web UI served from Docker (paste URL, start processing, download PDF)
+- [ ] **UI-02**: User can opt into one-PDF-per-song mode in web UI (toggle, off by default)
+
+### PDF Output
+
+- [ ] **PDF-01**: PDF contains the song title at the top of each song section
+- [ ] **PDF-02**: PDF contains transcribed lyrics formatted below the title (clean line breaks, readable font)
+- [ ] **PDF-03**: PDF is print-ready: proper margins, page numbers, readable font size
+- [ ] **PDF-04**: Combined playlist PDF includes all songs in playlist order with clear section dividers between songs
+
+### Setup & Architecture
+
+- [ ] **SETUP-01**: Tool runs entirely via Docker — git clone + docker compose up produces a working local tool with no other host dependencies
+- [ ] **SETUP-02**: CLAUDE.md provides complete, step-by-step setup instructions sufficient for an AI agent (Claude) to set up the project from scratch
+- [ ] **ARCH-01**: Audio source input is abstracted via a plugin architecture — YouTube is implemented as one source plugin; the interface supports adding local audio files and other platforms later
+
+## v2 Requirements
+
+### Access
+
+- **ACCESS-01**: CLI interface via docker run — power users can process a URL from the command line without the web UI
+- **ACCESS-02**: Local audio file input — process a local .mp3/.wav/.m4a file as an alternative to a URL (first non-YouTube source plugin)
+
+### PDF Enhancements
+
+- **PDF-05**: Album art / YouTube thumbnail embedded on cover or song section header
+- **PDF-06**: Unicode / multi-language font support for non-Latin scripts (Arabic, Chinese, Japanese, etc.)
+
+### Configuration
+
+- **CONF-01**: Whisper model size is configurable via environment variable (tiny / base / small / medium / large); medium is default
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| External lyrics API (Genius, AZLyrics) | Whisper-only keeps it simple — no API keys, works for any song |
+| Cloud / SaaS hosting | Local-only tool by design |
+| Mobile app | Docker/web-first; mobile is a separate product |
+| Live stream / real-time audio | Fundamentally different pipeline, not a lyrics use case |
+| User accounts / processing history | Single-user local tool, no auth needed |
+| Verse/chorus labeling (LLM) | High complexity, LLM cost; defer post-v1 validation |
+| Concurrent multi-user support | Local tool, single-user scope |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| PIPE-01 | — | Pending |
+| PIPE-02 | — | Pending |
+| PIPE-03 | — | Pending |
+| PIPE-04 | — | Pending |
+| PIPE-05 | — | Pending |
+| UI-01 | — | Pending |
+| UI-02 | — | Pending |
+| PDF-01 | — | Pending |
+| PDF-02 | — | Pending |
+| PDF-03 | — | Pending |
+| PDF-04 | — | Pending |
+| SETUP-01 | — | Pending |
+| SETUP-02 | — | Pending |
+| ARCH-01 | — | Pending |
+
+**Coverage:**
+- v1 requirements: 14 total
+- Mapped to phases: 0
+- Unmapped: 14 ⚠️
+
+---
+*Requirements defined: 2026-02-18*
+*Last updated: 2026-02-18 after initial definition*
