@@ -29,7 +29,13 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. The whisper.cpp medium model is bundled in the Docker image — first run does not trigger a multi-minute model download
   4. CLAUDE.md contains instructions sufficient for an AI agent to set up and run the project from scratch
   5. Source input is implemented as a plugin interface — YouTube is one plugin, not hardcoded logic
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Docker infrastructure: multi-stage Dockerfile + docker-compose.yml + run.sh
+- [ ] 01-02-PLAN.md — Python pipeline: AudioSource ABC + YouTubeSource + transcribe + pdf_gen + main.py
+- [ ] 01-03-PLAN.md — CLAUDE.md: complete setup and extension guide
+- [ ] 01-04-PLAN.md — End-to-end verification: build image and human-confirm PDF output
 
 ### Phase 2: Web UI and Progress
 **Goal**: Non-technical users can process a YouTube URL entirely in the browser — paste, wait, download — with visible progress during transcription
@@ -71,7 +77,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Pipeline Foundation | 0/? | Not started | - |
+| 1. Pipeline Foundation | 0/4 | Not started | - |
 | 2. Web UI and Progress | 0/? | Not started | - |
 | 3. PDF Polish and Language | 0/? | Not started | - |
 | 4. Playlist Support | 0/? | Not started | - |
