@@ -51,6 +51,12 @@ COPY src/ /app/src/
 
 WORKDIR /app
 
+# Add src/ to PYTHONPATH so bare imports (e.g. 'from pipeline import run_pipeline')
+# work both in the uvicorn web server path (src.web_server:app) and the CLI path
+# (python src/main.py). Without this, uvicorn's module import context does not
+# include /app/src and bare imports fail with ModuleNotFoundError.
+ENV PYTHONPATH=/app/src
+
 EXPOSE 8000
 
 CMD ["uvicorn", "src.web_server:app", "--host", "0.0.0.0", "--port", "8000"]
