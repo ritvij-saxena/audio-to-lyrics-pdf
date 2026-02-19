@@ -46,7 +46,14 @@ Plans:
   2. A progress indicator updates during transcription — the page does not appear frozen or unresponsive
   3. When processing completes, the user can download the PDF directly from the browser
   4. If the URL is invalid or processing fails, the user sees a readable error message (not a stack trace or silent hang)
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Pipeline extraction: shared src/pipeline.py + LOCKED underscore filename fix
+- [ ] 02-02-PLAN.md — Web server: FastAPI app with SSE streaming, /process, /stream, /download routes
+- [ ] 02-03-PLAN.md — Frontend: single-page index.html with URL input, step progress, and PDF download
+- [ ] 02-04-PLAN.md — Docker infrastructure: ENTRYPOINT removal, CMD uvicorn, ports, run.sh entrypoint override
+- [ ] 02-05-PLAN.md — End-to-end verification: build image and human-confirm full web UI flow
 
 ### Phase 3: PDF Polish and Language
 **Goal**: The generated PDF is clean enough to print and hand to someone — properly formatted, readable, and correct for the song's language
@@ -78,6 +85,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Pipeline Foundation | 4/4 | Complete | 2026-02-19 |
-| 2. Web UI and Progress | 0/? | Not started | - |
+| 2. Web UI and Progress | 0/5 | Not started | - |
 | 3. PDF Polish and Language | 0/? | Not started | - |
 | 4. Playlist Support | 0/? | Not started | - |
