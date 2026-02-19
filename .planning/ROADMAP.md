@@ -77,7 +77,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Pipeline Foundation | 0/4 | Not started | - |
+| 1. Pipeline Foundation | 1/4 | In Progress|  |
 | 2. Web UI and Progress | 0/? | Not started | - |
 | 3. PDF Polish and Language | 0/? | Not started | - |
 | 4. Playlist Support | 0/? | Not started | - |
