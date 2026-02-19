@@ -10,25 +10,25 @@ See: .planning/PROJECT.md (updated 2026-02-18)
 ## Current Position
 
 Phase: 2 of 4 (Web UI and Progress)
-Plan: 3 of 5 in current phase
-Status: Phase 2 in progress — Plan 02-03 complete
-Last activity: 2026-02-19 — Plan 02-03 complete (src/static/index.html single-page browser UI with SSE and PDF download)
+Plan: 4 of 5 in current phase
+Status: Phase 2 in progress — Plan 02-04 complete
+Last activity: 2026-02-19 — Plan 02-04 complete (Dockerfile ENTRYPOINT removed, CMD uvicorn added, docker-compose.yml ports 8000:8000, run.sh --entrypoint python override)
 
-Progress: [██████░░░░] 60% Phase 2 (3/5 plans)
+Progress: [████████░░] 80% Phase 2 (4/5 plans)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5
+- Total plans completed: 6
 - Average duration: 3 min
-- Total execution time: 0.1 hours
+- Total execution time: 0.3 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-pipeline-foundation | 4 | 13 min | 3 min |
-| 02-web-ui-and-progress | 3 | 8 min | 3 min |
+| 02-web-ui-and-progress | 4 | 11 min | 3 min |
 
 **Recent Trend:**
 - Last 5 plans: 3 min
@@ -65,6 +65,8 @@ Recent decisions affecting current work:
 - [Phase 02-web-ui-and-progress Plan 03]: evtSource.close() called in both done and error handlers — native EventSource auto-reconnects if not closed; omitting in error handler causes infinite reconnect loops
 - [Phase 02-web-ui-and-progress Plan 03]: encodeURIComponent(filename) used in download href — handles PDF filenames with spaces or special characters
 - [Phase 02-web-ui-and-progress Plan 03]: Error state keeps URL input visible and filled — user can edit and retry without retyping
+- [Phase 02-web-ui-and-progress Plan 04]: ENTRYPOINT removed from Dockerfile, CMD uvicorn used instead — docker compose up starts web server; run.sh overrides with --entrypoint python for CLI use
+- [Phase 02-web-ui-and-progress Plan 04]: No version pinning on fastapi or sse-starlette — consistent with yt-dlp unpinned policy; low breakage risk for simple SSE server
 
 ### Pending Todos
 
@@ -79,5 +81,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-19
-Stopped at: Completed 02-web-ui-and-progress/02-03-PLAN.md (src/static/index.html single-page browser UI with SSE and PDF download)
+Stopped at: Completed 02-web-ui-and-progress/02-04-PLAN.md (Dockerfile runtime stage updated: CMD uvicorn, FastAPI+sse-starlette, docker-compose.yml ports 8000:8000, run.sh --entrypoint override)
 Resume file: None
