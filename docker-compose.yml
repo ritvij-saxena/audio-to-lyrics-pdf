@@ -1,0 +1,6 @@
+services:
+  pipeline:
+    build: .
+    image: audio-to-lyrics-pdf
+    volumes:
+      - ./output:/output

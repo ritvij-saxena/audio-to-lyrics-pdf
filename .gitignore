@@ -1,0 +1,22 @@
+# Generated output files — keep directory tracked via output/.gitkeep
+output/*.pdf
+output/*.txt
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Environment
+.env
+.env.*
+
+# macOS
+.DS_Store
