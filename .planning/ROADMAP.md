@@ -32,8 +32,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 4 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Docker infrastructure: multi-stage Dockerfile + docker-compose.yml + run.sh
-- [ ] 01-02-PLAN.md — Python pipeline: AudioSource ABC + YouTubeSource + transcribe + pdf_gen + main.py
+- [x] 01-01-PLAN.md — Docker infrastructure: multi-stage Dockerfile + docker-compose.yml + run.sh
+- [x] 01-02-PLAN.md — Python pipeline: AudioSource ABC + YouTubeSource + transcribe + pdf_gen + main.py
 - [ ] 01-03-PLAN.md — CLAUDE.md: complete setup and extension guide
 - [ ] 01-04-PLAN.md — End-to-end verification: build image and human-confirm PDF output
 
@@ -77,7 +77,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Pipeline Foundation | 1/4 | In Progress|  |
+| 1. Pipeline Foundation | 2/4 | In Progress|  |
 | 2. Web UI and Progress | 0/? | Not started | - |
 | 3. PDF Polish and Language | 0/? | Not started | - |
 | 4. Playlist Support | 0/? | Not started | - |

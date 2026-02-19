@@ -7,7 +7,7 @@
 
 ### Pipeline
 
-- [ ] **PIPE-01**: User can paste a single YouTube song URL and receive a lyrics PDF
+- [x] **PIPE-01**: User can paste a single YouTube song URL and receive a lyrics PDF
 - [ ] **PIPE-02**: Output is always one PDF by default — single song URL produces one PDF, playlist URL produces one combined PDF with all songs in order
 - [ ] **PIPE-03**: User can opt into one PDF per song (via flag or UI toggle) — only relevant for playlist input
 - [ ] **PIPE-04**: System shows real-time transcription progress during processing (not a silent hang)
@@ -29,7 +29,7 @@
 
 - [x] **SETUP-01**: Tool runs entirely via Docker — git clone + docker compose up produces a working local tool with no other host dependencies
 - [ ] **SETUP-02**: CLAUDE.md provides complete, step-by-step setup instructions sufficient for an AI agent (Claude) to set up the project from scratch
-- [ ] **ARCH-01**: Audio source input is abstracted via a plugin architecture — YouTube is implemented as one source plugin; the interface supports adding local audio files and other platforms later
+- [x] **ARCH-01**: Audio source input is abstracted via a plugin architecture — YouTube is implemented as one source plugin; the interface supports adding local audio files and other platforms later
 
 ## v2 Requirements
 
@@ -65,7 +65,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PIPE-01 | Phase 1 | Pending |
+| PIPE-01 | Phase 1 | Complete |
 | PIPE-02 | Phase 4 | Pending |
 | PIPE-03 | Phase 4 | Pending |
 | PIPE-04 | Phase 2 | Pending |
@@ -78,7 +78,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PDF-04 | Phase 4 | Pending |
 | SETUP-01 | Phase 1 | Complete |
 | SETUP-02 | Phase 1 | Pending |
-| ARCH-01 | Phase 1 | Pending |
+| ARCH-01 | Phase 1 | Complete |
 
 **Coverage:**
 - v1 requirements: 14 total

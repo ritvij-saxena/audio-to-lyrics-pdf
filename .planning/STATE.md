@@ -10,24 +10,24 @@ See: .planning/PROJECT.md (updated 2026-02-18)
 ## Current Position
 
 Phase: 1 of 4 (Pipeline Foundation)
-Plan: 1 of 4 in current phase
+Plan: 2 of 4 in current phase
 Status: In progress
-Last activity: 2026-02-18 — Plan 01-01 complete (Docker infrastructure)
+Last activity: 2026-02-18 — Plan 01-02 complete (Python pipeline)
 
-Progress: [█░░░░░░░░░] 10% (1/4 plans in phase 1)
+Progress: [██░░░░░░░░] 20% (2/4 plans in phase 1)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
-- Average duration: 6 min
+- Total plans completed: 2
+- Average duration: 4 min
 - Total execution time: 0.1 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01-pipeline-foundation | 1 | 6 min | 6 min |
+| 01-pipeline-foundation | 2 | 8 min | 4 min |
 
 **Recent Trend:**
 - Last 5 plans: 6 min
@@ -49,6 +49,9 @@ Recent decisions affecting current work:
 - [Phase 01-pipeline-foundation]: python:3.11-slim for both Docker stages — Alpine musl libc causes pip wheel failures for multi-tool stack
 - [Phase 01-pipeline-foundation]: Static linking (-DBUILD_SHARED_LIBS=0) required for whisper-cli to work in Docker runtime stage without libggml.so
 - [Phase 01-pipeline-foundation]: whisper.cpp binary is whisper-cli (renamed from main in 2024) — COPY from builder must use correct path
+- [Phase 01-pipeline-foundation Plan 02]: Plugin dispatch via SOURCES list with validate_url — adding new sources requires only subclassing AudioSource and appending to SOURCES
+- [Phase 01-pipeline-foundation Plan 02]: whisper-cli -otxt flag used instead of stdout capture — progress logs contaminate stdout; -otxt produces clean .txt file
+- [Phase 01-pipeline-foundation Plan 02]: WAV normalization (16kHz mono 16-bit pcm_s16le) done in YouTubeSource.download — whisper-cli requires this exact format
 
 ### Pending Todos
 
@@ -63,5 +66,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-18
-Stopped at: Completed 01-01-PLAN.md — Docker infrastructure done, ready for Plan 02 (Python pipeline)
+Stopped at: Completed 01-02-PLAN.md — Python pipeline complete (AudioSource ABC, YouTubeSource, transcribe, pdf_gen, main.py), ready for Plan 03 (FastAPI web layer)
 Resume file: None
