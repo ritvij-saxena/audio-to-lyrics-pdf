@@ -9,10 +9,11 @@ fi
 URL="$1"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Ensure output directory exists on host (prevents Docker creating it as root)
-mkdir -p "${SCRIPT_DIR}/output"
+# Output to ~/Downloads so the PDF is immediately accessible
+OUTPUT_DIR="${HOME}/Downloads"
+mkdir -p "${OUTPUT_DIR}"
 
 docker run --rm \
-    -v "${SCRIPT_DIR}/output:/output" \
+    -v "${OUTPUT_DIR}:/output" \
     audio-to-lyrics-pdf \
     "$URL"
