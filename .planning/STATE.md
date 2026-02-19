@@ -10,16 +10,16 @@ See: .planning/PROJECT.md (updated 2026-02-18)
 ## Current Position
 
 Phase: 2 of 4 (Web UI and Progress)
-Plan: 4 of 5 in current phase
-Status: Phase 2 in progress — Plan 02-04 complete
-Last activity: 2026-02-19 — Plan 02-04 complete (Dockerfile ENTRYPOINT removed, CMD uvicorn added, docker-compose.yml ports 8000:8000, run.sh --entrypoint python override)
+Plan: 5 of 5 in current phase
+Status: Phase 2 complete — all 5 plans done, human-verified
+Last activity: 2026-02-19 — Plan 02-05 complete (Docker image built, PYTHONPATH bug fixed, all 7 E2E tests human-verified)
 
-Progress: [████████░░] 80% Phase 2 (4/5 plans)
+Progress: [██████████] 100% Phase 2 (5/5 plans)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
+- Total plans completed: 9
 - Average duration: 3 min
 - Total execution time: 0.3 hours
 
@@ -28,7 +28,7 @@ Progress: [████████░░] 80% Phase 2 (4/5 plans)
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-pipeline-foundation | 4 | 13 min | 3 min |
-| 02-web-ui-and-progress | 4 | 11 min | 3 min |
+| 02-web-ui-and-progress | 5 | 21 min | 4 min |
 
 **Recent Trend:**
 - Last 5 plans: 3 min
@@ -67,6 +67,7 @@ Recent decisions affecting current work:
 - [Phase 02-web-ui-and-progress Plan 03]: Error state keeps URL input visible and filled — user can edit and retry without retyping
 - [Phase 02-web-ui-and-progress Plan 04]: ENTRYPOINT removed from Dockerfile, CMD uvicorn used instead — docker compose up starts web server; run.sh overrides with --entrypoint python for CLI use
 - [Phase 02-web-ui-and-progress Plan 04]: No version pinning on fastapi or sse-starlette — consistent with yt-dlp unpinned policy; low breakage risk for simple SSE server
+- [Phase 02-web-ui-and-progress Plan 05]: PYTHONPATH=/app/src set in Dockerfile ENV — without this, uvicorn cannot resolve src.web_server:app because /app/src is not on sys.path by default in the runtime stage
 
 ### Pending Todos
 
@@ -81,5 +82,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-19
-Stopped at: Completed 02-web-ui-and-progress/02-04-PLAN.md (Dockerfile runtime stage updated: CMD uvicorn, FastAPI+sse-starlette, docker-compose.yml ports 8000:8000, run.sh --entrypoint override)
+Stopped at: Completed 02-web-ui-and-progress/02-05-PLAN.md (Phase 2 complete — Docker image built, PYTHONPATH bug fixed, all 7 E2E tests human-verified)
 Resume file: None
