@@ -12,7 +12,7 @@ Four phases from Docker foundation to playlist-capable lyrics tool. Phase 1 prov
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Pipeline Foundation** - Docker environment + working download-transcribe-PDF pipeline for a single song
+- [x] **Phase 1: Pipeline Foundation** - Docker environment + working download-transcribe-PDF pipeline for a single song
 - [ ] **Phase 2: Web UI and Progress** - Browser-accessible interface with real-time processing feedback and PDF download
 - [ ] **Phase 3: PDF Polish and Language** - Print-ready PDF output with clean formatting and language override support
 - [ ] **Phase 4: Playlist Support** - Batch processing of YouTube playlists with combined or per-song PDF output
@@ -26,7 +26,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Success Criteria** (what must be TRUE):
   1. User runs `git clone` then `docker compose up` with no additional host-side installation steps
   2. User passes a single YouTube song URL and a PDF file appears in the output directory
-  3. The whisper.cpp medium model is bundled in the Docker image — first run does not trigger a multi-minute model download
+  3. The whisper.cpp small model is bundled in the Docker image — first run does not trigger a multi-minute model download
   4. CLAUDE.md contains instructions sufficient for an AI agent to set up and run the project from scratch
   5. Source input is implemented as a plugin interface — YouTube is one plugin, not hardcoded logic
 **Plans**: 4 plans
@@ -34,8 +34,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 Plans:
 - [x] 01-01-PLAN.md — Docker infrastructure: multi-stage Dockerfile + docker-compose.yml + run.sh
 - [x] 01-02-PLAN.md — Python pipeline: AudioSource ABC + YouTubeSource + transcribe + pdf_gen + main.py
-- [ ] 01-03-PLAN.md — CLAUDE.md: complete setup and extension guide
-- [ ] 01-04-PLAN.md — End-to-end verification: build image and human-confirm PDF output
+- [x] 01-03-PLAN.md — CLAUDE.md: complete setup and extension guide
+- [x] 01-04-PLAN.md — End-to-end verification: build image and human-confirm PDF output
 
 ### Phase 2: Web UI and Progress
 **Goal**: Non-technical users can process a YouTube URL entirely in the browser — paste, wait, download — with visible progress during transcription
@@ -77,7 +77,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Pipeline Foundation | 2/4 | In Progress|  |
+| 1. Pipeline Foundation | 4/4 | Complete | 2026-02-19 |
 | 2. Web UI and Progress | 0/? | Not started | - |
 | 3. PDF Polish and Language | 0/? | Not started | - |
 | 4. Playlist Support | 0/? | Not started | - |

@@ -3,4 +3,4 @@ services:
     build: .
     image: audio-to-lyrics-pdf
     volumes:
-      - ./output:/output
+      - ${HOME}/Downloads:/output

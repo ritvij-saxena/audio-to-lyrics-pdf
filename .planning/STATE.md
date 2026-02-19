@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-02-18)
 
 **Core value:** Given a YouTube link, produce a formatted lyrics PDF — zero setup friction: git clone → docker compose up → done
-**Current focus:** Phase 1 — Pipeline Foundation
+**Current focus:** Phase 2 — Web UI and Progress
 
 ## Current Position
 
-Phase: 1 of 4 (Pipeline Foundation)
-Plan: 3 of 4 in current phase
-Status: In progress
-Last activity: 2026-02-19 — Plan 01-03 complete (CLAUDE.md developer guide)
+Phase: 2 of 4 (Web UI and Progress)
+Plan: 0 of ? in current phase
+Status: Phase 1 complete — Phase 2 not yet planned
+Last activity: 2026-02-19 — Phase 1 complete (all 4 plans verified end-to-end)
 
-Progress: [███░░░░░░░] 30% (3/4 plans in phase 1)
+Progress: [██████████] 100% Phase 1 complete
 
 ## Performance Metrics
 
@@ -27,7 +27,7 @@ Progress: [███░░░░░░░] 30% (3/4 plans in phase 1)
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01-pipeline-foundation | 3 | 10 min | 3 min |
+| 01-pipeline-foundation | 4 | 13 min | 3 min |
 
 **Recent Trend:**
 - Last 5 plans: 2 min
@@ -53,6 +53,8 @@ Recent decisions affecting current work:
 - [Phase 01-pipeline-foundation Plan 02]: whisper-cli -otxt flag used instead of stdout capture — progress logs contaminate stdout; -otxt produces clean .txt file
 - [Phase 01-pipeline-foundation Plan 02]: WAV normalization (16kHz mono 16-bit pcm_s16le) done in YouTubeSource.download — whisper-cli requires this exact format
 - [Phase 01-pipeline-foundation Plan 03]: CLAUDE.md replaced original idea-doc placeholder with complete developer guide — five required sections cover prerequisites, setup, usage, plugin extension, and architecture
+- [Phase 01-pipeline-foundation Plan 04]: Switched from ggml-medium (1.5GB, ~5 min/song) to ggml-small (466MB, ~1-2 min/song) — speed acceptable for MVP; configurable model (CONF-01) deferred to v2
+- [Phase 01-pipeline-foundation Plan 04]: Output directory changed from ./output/ to ~/Downloads — immediately visible to non-technical users; all docs and docker-compose.yml updated to match
 
 ### Pending Todos
 
@@ -67,5 +69,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-19
-Stopped at: Completed 01-03-PLAN.md — CLAUDE.md developer guide complete, ready for Plan 04 (Docker validation / end-to-end build test)
+Stopped at: Phase 1 complete — end-to-end verified, documentation gaps closed. Ready to plan Phase 2 (Web UI and Progress).
 Resume file: None

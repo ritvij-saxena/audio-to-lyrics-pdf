@@ -13,7 +13,7 @@ Only two tools are required on the host machine:
 
 Nothing else. Python, ffmpeg, and whisper.cpp are all bundled inside Docker. Do not install them on the host.
 
-**First build warning:** `docker compose build` takes **15–20 minutes** on first run. It compiles whisper.cpp from source and downloads the `ggml-medium.bin` model (~1.4 GB). Subsequent builds use Docker layer cache and are fast.
+**First build warning:** `docker compose build` takes **10–15 minutes** on first run. It compiles whisper.cpp from source and downloads the `ggml-small.bin` model (~460 MB). Subsequent builds use Docker layer cache and are fast.
 
 ---
 
@@ -25,12 +25,9 @@ git clone <repo-url>
 cd audio_to_lyrics_pdf
 
 # 2. Build the Docker image
-#    This compiles whisper.cpp from source and bakes the medium model into the image.
-#    Takes ~15-20 minutes on first run. Subsequent builds use cache.
+#    This compiles whisper.cpp from source and bakes the small model into the image.
+#    Takes ~10-15 minutes on first run. Subsequent builds use cache.
 docker compose build
-
-# 3. Create the output directory (if not already present)
-mkdir -p output
 ```
 
 After step 2 completes, the project is ready to use. No further setup is required.
@@ -54,7 +51,7 @@ After step 2 completes, the project is ready to use. No further setup is require
 1. `run.sh` calls `docker run` with the URL as the argument
 2. The pipeline downloads audio via yt-dlp, converts to WAV, transcribes via whisper-cli, and generates a PDF
 3. On success, the terminal prints: `Done: output/{Song-Title}.pdf`
-4. The PDF appears in `./output/` on the host (Docker volume mount)
+4. The PDF appears in `~/Downloads/` on the host
 
 **On failure:** Prints `Error: <message>` to stderr and exits with a non-zero exit code.
 
@@ -151,7 +148,7 @@ SOURCES = [YouTubeSource(), LocalFileSource()]   # add your instance here
 | File | Purpose |
 |------|---------|
 | `Dockerfile` | Multi-stage build: builder stage compiles whisper.cpp + downloads model; runtime stage is clean `python:3.11-slim` with only the binary and model |
-| `docker-compose.yml` | Service definition; mounts `./output` as a Docker volume |
+| `docker-compose.yml` | Service definition; used for `docker compose build` |
 | `run.sh` | Host entry point; wraps `docker run` with the correct volume mount and arguments |
 | `src/main.py` | Pipeline orchestrator; dispatches URL to source plugin, coordinates download → transcribe → PDF |
 | `src/sources/base.py` | `AudioSource` ABC + `TrackMetadata` dataclass — the plugin contract |
@@ -159,7 +156,7 @@ SOURCES = [YouTubeSource(), LocalFileSource()]   # add your instance here
 | `src/transcribe.py` | whisper-cli subprocess wrapper; reads `.txt` output file |
 | `src/pdf_gen.py` | fpdf2-based PDF generator; formats title and lyrics |
 | `src/utils.py` | Filename sanitization helpers |
-| `output/` | PDFs land here (Docker volume mount — files are accessible on the host) |
+| `~/Downloads/` | PDFs land here — `run.sh` mounts this as the `/output` volume inside the container |
 
 ### Key technical notes
 
