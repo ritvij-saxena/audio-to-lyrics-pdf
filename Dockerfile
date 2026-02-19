@@ -44,11 +44,13 @@ COPY --from=builder /build/build/bin/whisper-cli /usr/local/bin/whisper-cli
 COPY --from=builder /build/models/ggml-small.bin /models/ggml-small.bin
 
 # Install Python dependencies (no version pin on yt-dlp — it updates to fix YouTube breakage)
-RUN pip install --no-cache-dir yt-dlp fpdf2
+RUN pip install --no-cache-dir yt-dlp fpdf2 "fastapi[standard]" sse-starlette
 
 # Copy application source (created in Plan 02)
 COPY src/ /app/src/
 
 WORKDIR /app
 
-ENTRYPOINT ["python", "src/main.py"]
+EXPOSE 8000
+
+CMD ["uvicorn", "src.web_server:app", "--host", "0.0.0.0", "--port", "8000"]
