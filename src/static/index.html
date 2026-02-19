@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audio to Lyrics PDF</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #f8f8f6;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px; color: #1a1a1a;
+    }
+    .card {
+      background: #fff; border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.05);
+      padding: 40px 36px; width: 100%; max-width: 520px;
+    }
+    h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; margin-bottom: 6px; color: #111; }
+    .subtitle { color: #666; font-size: .95rem; margin-bottom: 28px; line-height: 1.4; }
+    .error {
+      background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px;
+      color: #dc2626; font-size: .88rem; line-height: 1.5;
+      padding: 12px 14px; margin-bottom: 16px; white-space: pre-wrap; word-break: break-word;
+    }
+    input[type="url"] {
+      display: block; width: 100%; border: 1.5px solid #d1d5db; border-radius: 8px;
+      font-size: .95rem; padding: 11px 14px; outline: none; color: #111;
+      margin-bottom: 12px; font-family: inherit; transition: border-color .15s;
+    }
+    input[type="url"]:focus { border-color: #2563eb; }
+    .btn-primary {
+      display: inline-block; width: 100%; background: #2563eb; color: #fff;
+      border: none; border-radius: 8px; font-size: .95rem; font-weight: 600;
+      padding: 12px 20px; cursor: pointer; text-align: center;
+      text-decoration: none; font-family: inherit; transition: background .15s, opacity .15s;
+    }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+    .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-secondary {
+      display: inline-block; background: none; color: #2563eb; border: none;
+      font-size: .9rem; font-weight: 500; padding: 8px 0; cursor: pointer;
+      text-decoration: underline; font-family: inherit; margin-top: 14px;
+    }
+    .btn-secondary:hover { color: #1d4ed8; }
+    #steps { list-style: none; margin: 0 0 12px; padding: 0; }
+    #steps li {
+      display: flex; align-items: center; gap: 12px; padding: 10px 0;
+      font-size: .95rem; border-bottom: 1px solid #f0f0ee;
+      opacity: .35; transition: opacity .2s;
+    }
+    #steps li:last-child { border-bottom: none; }
+    #steps li.step-active { opacity: 1; font-weight: 600; }
+    #steps li.step-done  { opacity: .4; }
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid #d1d5db; border-top-color: #2563eb;
+      border-radius: 50%; flex-shrink: 0; animation: spin .75s linear infinite; display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .step-icon { width: 16px; height: 16px; flex-shrink: 0; font-size: 13px; }
+    li.step-active .spinner { display: block; }
+    li.step-active .step-icon { display: none; }
+    li.step-done .step-icon::after { content: "✓"; }
+    .time-hint { font-size: .83rem; color: #888; margin-top: 4px; }
+    .done-msg { font-size: 1.05rem; font-weight: 600; color: #111; margin-bottom: 6px; }
+    .filename { font-size: .88rem; color: #555; margin-bottom: 20px; word-break: break-all; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Audio to Lyrics PDF</h1>
+    <p class="subtitle">Paste a YouTube song link to generate a lyrics PDF</p>
+
+    <!-- State: IDLE / ERROR -->
+    <div id="input-section">
+      <div id="error-box" class="error hidden"></div>
+      <input id="url-input" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
+      <button id="start-btn" class="btn-primary" disabled>Generate Lyrics PDF</button>
+    </div>
+
+    <!-- State: PROCESSING -->
+    <div id="progress-section" class="hidden">
+      <ul id="steps">
+        <li data-step="0"><div class="spinner"></div><span class="step-icon"></span>Downloading audio...</li>
+        <li data-step="1"><div class="spinner"></div><span class="step-icon"></span>Transcribing...</li>
+        <li data-step="2"><div class="spinner"></div><span class="step-icon"></span>Generating PDF...</li>
+      </ul>
+      <p class="time-hint">This takes 1&ndash;3 minutes</p>
+    </div>
+
+    <!-- State: DONE -->
+    <div id="done-section" class="hidden">
+      <p class="done-msg">Your lyrics PDF is ready.</p>
+      <p id="done-filename" class="filename"></p>
+      <a id="download-link" class="btn-primary" href="#">Download PDF</a><br>
+      <button id="another-btn" class="btn-secondary">Process another song</button>
+    </div>
+  </div>
+
+  <script>
+    // Dev mode: ?dev=1 in URL reveals technical error detail
+    const devMode = new URLSearchParams(window.location.search).get('dev') === '1';
+
+    const urlInput        = document.getElementById('url-input');
+    const startBtn        = document.getElementById('start-btn');
+    const errorBox        = document.getElementById('error-box');
+    const inputSection    = document.getElementById('input-section');
+    const progressSection = document.getElementById('progress-section');
+    const doneSection     = document.getElementById('done-section');
+    const doneFilename    = document.getElementById('done-filename');
+    const downloadLink    = document.getElementById('download-link');
+    const anotherBtn      = document.getElementById('another-btn');
+    const stepItems       = Array.from(document.querySelectorAll('#steps li'));
+
+    // Enable Start button only when input has a value
+    urlInput.addEventListener('input', () => {
+      startBtn.disabled = urlInput.value.trim() === '';
+    });
+
+    startBtn.addEventListener('click', () => {
+      const url = urlInput.value.trim();
+      if (url) startProcessing(url);
+    });
+
+    anotherBtn.addEventListener('click', resetToIdle);
+
+    // -----------------------------------------------------------------
+    // State machine
+    // -----------------------------------------------------------------
+
+    function setState(state, data) {
+      inputSection.classList.add('hidden');
+      progressSection.classList.add('hidden');
+      doneSection.classList.add('hidden');
+
+      if (state === 'idle') {
+        inputSection.classList.remove('hidden');
+        errorBox.classList.add('hidden');
+        errorBox.textContent = '';
+      } else if (state === 'processing') {
+        progressSection.classList.remove('hidden');
+        stepItems.forEach(li => li.classList.remove('step-active', 'step-done'));
+      } else if (state === 'done') {
+        doneSection.classList.remove('hidden');
+        const filename = data || 'lyrics.pdf';
+        doneFilename.textContent = filename;
+        downloadLink.href = '/download/' + encodeURIComponent(filename);
+      } else if (state === 'error') {
+        inputSection.classList.remove('hidden');
+        const msg = data || 'Something went wrong. Please try again.';
+        errorBox.textContent = msg;
+        errorBox.classList.remove('hidden');
+        // URL input stays filled — user can edit and retry
+        startBtn.disabled = urlInput.value.trim() === '';
+      }
+    }
+
+    function setActiveStep(idx) {
+      stepItems.forEach((li, i) => {
+        li.classList.remove('step-active', 'step-done');
+        if (i < idx)       li.classList.add('step-done');
+        else if (i === idx) li.classList.add('step-active');
+      });
+    }
+
+    function resetToIdle() {
+      setState('idle');
+      urlInput.value = '';
+      startBtn.disabled = true;
+    }
+
+    // -----------------------------------------------------------------
+    // Processing flow
+    // -----------------------------------------------------------------
+
+    async function startProcessing(url) {
+      setState('processing');
+      setActiveStep(0);
+
+      // POST to /process
+      let resp;
+      try {
+        resp = await fetch('/process', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({url})
+        });
+      } catch (_) {
+        setState('error', 'Could not reach the server. Please check your connection.');
+        return;
+      }
+
+      if (resp.status === 409) {
+        setState('error', 'Processing is already in progress. Please wait.');
+        return;
+      }
+      if (!resp.ok) {
+        setState('error', 'Failed to start processing. Please try again.');
+        return;
+      }
+
+      // Open SSE stream
+      const streamUrl = devMode ? '/stream?dev=1' : '/stream';
+      const evtSource = new EventSource(streamUrl);
+
+      const STEPS = ['Downloading audio...', 'Transcribing...', 'Generating PDF...'];
+
+      evtSource.addEventListener('progress', (e) => {
+        const idx = STEPS.indexOf(e.data);
+        if (idx >= 0) setActiveStep(idx);
+      });
+
+      evtSource.addEventListener('done', (e) => {
+        evtSource.close(); // CRITICAL: prevents auto-reconnect
+        setState('done', e.data);
+      });
+
+      evtSource.addEventListener('error', (e) => {
+        evtSource.close(); // CRITICAL: prevents auto-reconnect
+        // e.data may be undefined on native connection error vs server-sent error event
+        const msg = e.data || 'Connection lost. Please try again.';
+        setState('error', msg);
+      });
+    }
+  </script>
+</body>
+</html>
