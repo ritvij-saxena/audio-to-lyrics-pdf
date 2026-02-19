@@ -2,5 +2,7 @@ services:
   pipeline:
     build: .
     image: audio-to-lyrics-pdf
+    ports:
+      - "8000:8000"
     volumes:
       - ${HOME}/Downloads:/output

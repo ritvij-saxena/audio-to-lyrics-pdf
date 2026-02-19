@@ -15,5 +15,7 @@ mkdir -p "${OUTPUT_DIR}"
 
 docker run --rm \
     -v "${OUTPUT_DIR}:/output" \
+    --entrypoint python \
     audio-to-lyrics-pdf \
+    src/main.py \
     "$URL"
