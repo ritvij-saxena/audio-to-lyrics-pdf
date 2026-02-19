@@ -10,16 +10,16 @@ See: .planning/PROJECT.md (updated 2026-02-18)
 ## Current Position
 
 Phase: 2 of 4 (Web UI and Progress)
-Plan: 2 of 5 in current phase
-Status: Phase 2 in progress — Plan 02-02 complete
-Last activity: 2026-02-19 — Plan 02-02 complete (web_server.py FastAPI with SSE streaming and PDF download)
+Plan: 3 of 5 in current phase
+Status: Phase 2 in progress — Plan 02-03 complete
+Last activity: 2026-02-19 — Plan 02-03 complete (src/static/index.html single-page browser UI with SSE and PDF download)
 
-Progress: [████░░░░░░] 40% Phase 2 (2/5 plans)
+Progress: [██████░░░░] 60% Phase 2 (3/5 plans)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
+- Total plans completed: 5
 - Average duration: 3 min
 - Total execution time: 0.1 hours
 
@@ -28,7 +28,7 @@ Progress: [████░░░░░░] 40% Phase 2 (2/5 plans)
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-pipeline-foundation | 4 | 13 min | 3 min |
-| 02-web-ui-and-progress | 2 | 6 min | 3 min |
+| 02-web-ui-and-progress | 3 | 8 min | 3 min |
 
 **Recent Trend:**
 - Last 5 plans: 3 min
@@ -62,6 +62,9 @@ Recent decisions affecting current work:
 - [Phase 02-web-ui-and-progress]: loop.run_in_executor for blocking pipeline — async event loop never blocked; call_soon_threadsafe bridges executor thread to queue
 - [Phase 02-web-ui-and-progress]: Error stored in job_error_user and job_error_detail — /stream substitutes based on ?dev=1 param at delivery time
 - [Phase 02-web-ui-and-progress]: Static files mounted at / LAST in FastAPI — if mounted first, shadows all API routes /process /stream /download
+- [Phase 02-web-ui-and-progress Plan 03]: evtSource.close() called in both done and error handlers — native EventSource auto-reconnects if not closed; omitting in error handler causes infinite reconnect loops
+- [Phase 02-web-ui-and-progress Plan 03]: encodeURIComponent(filename) used in download href — handles PDF filenames with spaces or special characters
+- [Phase 02-web-ui-and-progress Plan 03]: Error state keeps URL input visible and filled — user can edit and retry without retyping
 
 ### Pending Todos
 
@@ -76,5 +79,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-19
-Stopped at: Completed 02-web-ui-and-progress/02-02-PLAN.md (web_server.py FastAPI with SSE streaming and PDF download)
+Stopped at: Completed 02-web-ui-and-progress/02-03-PLAN.md (src/static/index.html single-page browser UI with SSE and PDF download)
 Resume file: None
