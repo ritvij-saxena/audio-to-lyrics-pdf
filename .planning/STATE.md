@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-18)
 ## Current Position
 
 Phase: 2 of 4 (Web UI and Progress)
-Plan: 0 of ? in current phase
-Status: Phase 1 complete — Phase 2 not yet planned
-Last activity: 2026-02-19 — Phase 1 complete (all 4 plans verified end-to-end)
+Plan: 1 of 5 in current phase
+Status: Phase 2 in progress — Plan 02-01 complete
+Last activity: 2026-02-19 — Plan 02-01 complete (pipeline.py extracted, underscore filename fix applied)
 
-Progress: [██████████] 100% Phase 1 complete
+Progress: [██░░░░░░░░] 20% Phase 2 (1/5 plans)
 
 ## Performance Metrics
 
@@ -28,6 +28,7 @@ Progress: [██████████] 100% Phase 1 complete
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-pipeline-foundation | 4 | 13 min | 3 min |
+| 02-web-ui-and-progress | 1 | 1 min | 1 min |
 
 **Recent Trend:**
 - Last 5 plans: 2 min
@@ -55,6 +56,9 @@ Recent decisions affecting current work:
 - [Phase 01-pipeline-foundation Plan 03]: CLAUDE.md replaced original idea-doc placeholder with complete developer guide — five required sections cover prerequisites, setup, usage, plugin extension, and architecture
 - [Phase 01-pipeline-foundation Plan 04]: Switched from ggml-medium (1.5GB, ~5 min/song) to ggml-small (466MB, ~1-2 min/song) — speed acceptable for MVP; configurable model (CONF-01) deferred to v2
 - [Phase 01-pipeline-foundation Plan 04]: Output directory changed from ./output/ to ~/Downloads — immediately visible to non-technical users; all docs and docker-compose.yml updated to match
+- [Phase 02-web-ui-and-progress Plan 01]: Pipeline extracted to pipeline.py so web server can call run_pipeline() via asyncio.to_thread without subprocessing main.py
+- [Phase 02-web-ui-and-progress Plan 01]: PDF filename uses underscores: meta.title.replace(' ', '_') + '.pdf' — locked for both CLI and web paths
+- [Phase 02-web-ui-and-progress Plan 01]: progress_cb=None default means CLI passes nothing; web server will pass SSE queue writer
 
 ### Pending Todos
 
@@ -69,5 +73,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-19
-Stopped at: Phase 1 complete — end-to-end verified, documentation gaps closed. Ready to plan Phase 2 (Web UI and Progress).
+Stopped at: Completed 02-web-ui-and-progress/02-01-PLAN.md (pipeline.py extraction, underscore PDF filenames)
 Resume file: None

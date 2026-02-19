@@ -10,12 +10,12 @@
 - [x] **PIPE-01**: User can paste a single YouTube song URL and receive a lyrics PDF
 - [ ] **PIPE-02**: Output is always one PDF by default — single song URL produces one PDF, playlist URL produces one combined PDF with all songs in order
 - [ ] **PIPE-03**: User can opt into one PDF per song (via flag or UI toggle) — only relevant for playlist input
-- [ ] **PIPE-04**: System shows real-time transcription progress during processing (not a silent hang)
+- [x] **PIPE-04**: System shows real-time transcription progress during processing (not a silent hang)
 - [ ] **PIPE-05**: System auto-detects song language; user can override with a language setting
 
 ### Web UI
 
-- [ ] **UI-01**: User can access a local web UI served from Docker (paste URL, start processing, download PDF)
+- [x] **UI-01**: User can access a local web UI served from Docker (paste URL, start processing, download PDF)
 - [ ] **UI-02**: User can opt into one-PDF-per-song mode in web UI (toggle, off by default)
 
 ### PDF Output
@@ -68,9 +68,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PIPE-01 | Phase 1 | Complete |
 | PIPE-02 | Phase 4 | Pending |
 | PIPE-03 | Phase 4 | Pending |
-| PIPE-04 | Phase 2 | Pending |
+| PIPE-04 | Phase 2 | Complete |
 | PIPE-05 | Phase 3 | Pending |
-| UI-01 | Phase 2 | Pending |
+| UI-01 | Phase 2 | Complete |
 | UI-02 | Phase 4 | Pending |
 | PDF-01 | Phase 3 | Pending |
 | PDF-02 | Phase 3 | Pending |
