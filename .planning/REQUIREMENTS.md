@@ -28,7 +28,7 @@
 ### Setup & Architecture
 
 - [x] **SETUP-01**: Tool runs entirely via Docker — git clone + docker compose up produces a working local tool with no other host dependencies
-- [ ] **SETUP-02**: CLAUDE.md provides complete, step-by-step setup instructions sufficient for an AI agent (Claude) to set up the project from scratch
+- [x] **SETUP-02**: CLAUDE.md provides complete, step-by-step setup instructions sufficient for an AI agent (Claude) to set up the project from scratch
 - [x] **ARCH-01**: Audio source input is abstracted via a plugin architecture — YouTube is implemented as one source plugin; the interface supports adding local audio files and other platforms later
 
 ## v2 Requirements
@@ -77,7 +77,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PDF-03 | Phase 3 | Pending |
 | PDF-04 | Phase 4 | Pending |
 | SETUP-01 | Phase 1 | Complete |
-| SETUP-02 | Phase 1 | Pending |
+| SETUP-02 | Phase 1 | Complete |
 | ARCH-01 | Phase 1 | Complete |
 
 **Coverage:**

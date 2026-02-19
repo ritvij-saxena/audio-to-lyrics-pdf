@@ -10,27 +10,27 @@ See: .planning/PROJECT.md (updated 2026-02-18)
 ## Current Position
 
 Phase: 1 of 4 (Pipeline Foundation)
-Plan: 2 of 4 in current phase
+Plan: 3 of 4 in current phase
 Status: In progress
-Last activity: 2026-02-18 — Plan 01-02 complete (Python pipeline)
+Last activity: 2026-02-19 — Plan 01-03 complete (CLAUDE.md developer guide)
 
-Progress: [██░░░░░░░░] 20% (2/4 plans in phase 1)
+Progress: [███░░░░░░░] 30% (3/4 plans in phase 1)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 2
-- Average duration: 4 min
+- Total plans completed: 3
+- Average duration: 3 min
 - Total execution time: 0.1 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01-pipeline-foundation | 2 | 8 min | 4 min |
+| 01-pipeline-foundation | 3 | 10 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 6 min
+- Last 5 plans: 2 min
 - Trend: baseline established
 
 *Updated after each plan completion*
@@ -52,6 +52,7 @@ Recent decisions affecting current work:
 - [Phase 01-pipeline-foundation Plan 02]: Plugin dispatch via SOURCES list with validate_url — adding new sources requires only subclassing AudioSource and appending to SOURCES
 - [Phase 01-pipeline-foundation Plan 02]: whisper-cli -otxt flag used instead of stdout capture — progress logs contaminate stdout; -otxt produces clean .txt file
 - [Phase 01-pipeline-foundation Plan 02]: WAV normalization (16kHz mono 16-bit pcm_s16le) done in YouTubeSource.download — whisper-cli requires this exact format
+- [Phase 01-pipeline-foundation Plan 03]: CLAUDE.md replaced original idea-doc placeholder with complete developer guide — five required sections cover prerequisites, setup, usage, plugin extension, and architecture
 
 ### Pending Todos
 
@@ -65,6 +66,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-18
-Stopped at: Completed 01-02-PLAN.md — Python pipeline complete (AudioSource ABC, YouTubeSource, transcribe, pdf_gen, main.py), ready for Plan 03 (FastAPI web layer)
+Last session: 2026-02-19
+Stopped at: Completed 01-03-PLAN.md — CLAUDE.md developer guide complete, ready for Plan 04 (Docker validation / end-to-end build test)
 Resume file: None
