@@ -22,9 +22,9 @@ RUN git clone https://github.com/ggml-org/whisper.cpp.git .
 RUN cmake -B build -DBUILD_SHARED_LIBS=0 \
     && cmake --build build -j --config Release
 
-# Download the ggml-medium model with a single retry for HuggingFace rate limiting
-RUN bash models/download-ggml-model.sh medium \
-    || (sleep 30 && bash models/download-ggml-model.sh medium)
+# Download the ggml-small model with a single retry for HuggingFace rate limiting
+RUN bash models/download-ggml-model.sh small \
+    || (sleep 30 && bash models/download-ggml-model.sh small)
 
 
 # ── RUNTIME STAGE ──────────────────────────────────────────────────────────────
@@ -41,7 +41,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=builder /build/build/bin/whisper-cli /usr/local/bin/whisper-cli
 
 # Copy the baked-in model
-COPY --from=builder /build/models/ggml-medium.bin /models/ggml-medium.bin
+COPY --from=builder /build/models/ggml-small.bin /models/ggml-small.bin
 
 # Install Python dependencies (no version pin on yt-dlp — it updates to fix YouTube breakage)
 RUN pip install --no-cache-dir yt-dlp fpdf2
