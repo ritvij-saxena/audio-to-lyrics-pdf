@@ -10,16 +10,16 @@ See: .planning/PROJECT.md (updated 2026-02-18)
 ## Current Position
 
 Phase: 2 of 4 (Web UI and Progress)
-Plan: 1 of 5 in current phase
-Status: Phase 2 in progress — Plan 02-01 complete
-Last activity: 2026-02-19 — Plan 02-01 complete (pipeline.py extracted, underscore filename fix applied)
+Plan: 2 of 5 in current phase
+Status: Phase 2 in progress — Plan 02-02 complete
+Last activity: 2026-02-19 — Plan 02-02 complete (web_server.py FastAPI with SSE streaming and PDF download)
 
-Progress: [██░░░░░░░░] 20% Phase 2 (1/5 plans)
+Progress: [████░░░░░░] 40% Phase 2 (2/5 plans)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
+- Total plans completed: 4
 - Average duration: 3 min
 - Total execution time: 0.1 hours
 
@@ -28,11 +28,11 @@ Progress: [██░░░░░░░░] 20% Phase 2 (1/5 plans)
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-pipeline-foundation | 4 | 13 min | 3 min |
-| 02-web-ui-and-progress | 1 | 1 min | 1 min |
+| 02-web-ui-and-progress | 2 | 6 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 2 min
-- Trend: baseline established
+- Last 5 plans: 3 min
+- Trend: stable
 
 *Updated after each plan completion*
 
@@ -59,6 +59,9 @@ Recent decisions affecting current work:
 - [Phase 02-web-ui-and-progress Plan 01]: Pipeline extracted to pipeline.py so web server can call run_pipeline() via asyncio.to_thread without subprocessing main.py
 - [Phase 02-web-ui-and-progress Plan 01]: PDF filename uses underscores: meta.title.replace(' ', '_') + '.pdf' — locked for both CLI and web paths
 - [Phase 02-web-ui-and-progress Plan 01]: progress_cb=None default means CLI passes nothing; web server will pass SSE queue writer
+- [Phase 02-web-ui-and-progress]: loop.run_in_executor for blocking pipeline — async event loop never blocked; call_soon_threadsafe bridges executor thread to queue
+- [Phase 02-web-ui-and-progress]: Error stored in job_error_user and job_error_detail — /stream substitutes based on ?dev=1 param at delivery time
+- [Phase 02-web-ui-and-progress]: Static files mounted at / LAST in FastAPI — if mounted first, shadows all API routes /process /stream /download
 
 ### Pending Todos
 
@@ -73,5 +76,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-19
-Stopped at: Completed 02-web-ui-and-progress/02-01-PLAN.md (pipeline.py extraction, underscore PDF filenames)
+Stopped at: Completed 02-web-ui-and-progress/02-02-PLAN.md (web_server.py FastAPI with SSE streaming and PDF download)
 Resume file: None
