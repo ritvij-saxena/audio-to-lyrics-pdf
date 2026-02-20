@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-18)
 ## Current Position
 
 Phase: 4 of 4 (Playlist Support)
-Plan: 3 of 5 in current phase — Plan 04-03 complete (04-02 also now complete retroactively)
-Status: Phase 4 in progress — web server playlist routing, /download-zip endpoint, keepalive pings (04-02); playlist UI (04-03)
-Last activity: 2026-02-20 — Plan 04-02 complete (web server playlist routing, job_pdf_paths, /download-zip, SSE keepalive)
+Plan: 5 of 5 in current phase — Plan 04-05 complete (all plans done)
+Status: Phase 4 COMPLETE — launcher scripts (start.command macOS, start.bat Windows) delivered in 04-05
+Last activity: 2026-02-20 — Plan 04-05 complete (double-clickable launchers for macOS and Windows — commits 2d4ba39, 1fa3090)
 
-Progress: [###########----------] 60% Phase 4 (3/5 plans)
+Progress: [#####################] 100% Phase 4 (5/5 plans)
 
 ## Performance Metrics
 
@@ -30,7 +30,7 @@ Progress: [###########----------] 60% Phase 4 (3/5 plans)
 | 01-pipeline-foundation | 4 | 13 min | 3 min |
 | 02-web-ui-and-progress | 5 | 21 min | 4 min |
 | 03-pdf-polish-and-language | 3 | 8 min | 3 min |
-| 04-playlist-support | 3 (of 5) | 3 min | 1 min |
+| 04-playlist-support | 5 (of 5) | 6 min | 1 min |
 
 **Recent Trend:**
 - Last 5 plans: 3 min
@@ -38,6 +38,7 @@ Progress: [###########----------] 60% Phase 4 (3/5 plans)
 
 *Updated after each plan completion*
 | Phase 04-playlist-support P02 | 2 | 2 tasks | 1 files |
+| Phase 04-playlist-support P05 | 3 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -91,6 +92,9 @@ Recent decisions affecting current work:
 - [Phase 04-playlist-support Plan 03]: SSE progress branching: STEPS.indexOf >= 0 activates step indicator; else shows in playlistStatus — extensible for future event types
 - [Phase 04-playlist-support]: job_pdf_paths list separate from job_pdf_path scalar — avoids type collision; playlist needs list, single needs Path
 - [Phase 04-playlist-support]: zip_filename fixed as playlist_lyrics.zip in Content-Disposition, omitted from done event — avoids coupling web_server to playlist title logic in pipeline
+- [Phase 04-playlist-support]: start.command uses cd $(dirname $0) so macOS double-click from Finder works regardless of launch directory
+- [Phase 04-playlist-support]: start.bat uses cd /d %~dp0 for the same reason on Windows
+- [Phase 04-playlist-support]: WAIT_LOOP in start.bat has no timeout cap — compose up returns quickly once image is built so infinite loop is acceptable
 
 ### Pending Todos
 
@@ -105,5 +109,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-20
-Stopped at: Completed 04-playlist-support/04-03-PLAN.md (English notice, one-per-song checkbox, playlist SSE progress, zip done state — commits 6988711, 1623de1)
+Stopped at: Completed 04-playlist-support/04-05-PLAN.md (start.command macOS launcher, start.bat Windows launcher — commits 2d4ba39, 1fa3090)
 Resume file: None
