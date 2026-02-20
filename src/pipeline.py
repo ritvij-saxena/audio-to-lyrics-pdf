@@ -9,13 +9,15 @@ SOURCES = [YouTubeSource()]
 OUTPUT_DIR = Path("/output")
 
 
-def run_pipeline(url: str, progress_cb=None) -> Path:
+def run_pipeline(url: str, progress_cb=None, language: str = "auto") -> Path:
     """Run the full audio-to-PDF pipeline.
 
     Args:
         url: YouTube URL to process.
         progress_cb: Optional callable accepting a single string step message.
                      Called at each pipeline stage. Ignored if None.
+        language: ISO 639-1 code (e.g. 'en', 'es', 'fr') or 'auto' for
+                  whisper auto-detection. Defaults to 'auto'.
 
     Returns:
         Absolute Path of the generated PDF file.
@@ -39,7 +41,7 @@ def run_pipeline(url: str, progress_cb=None) -> Path:
         notify("Downloading audio...")
         wav_path = source.download(url, tmp)
         notify("Transcribing...")
-        text = transcribe(wav_path)
+        text = transcribe(wav_path, language=language)
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     pdf_filename = meta.title.replace(" ", "_") + ".pdf"
