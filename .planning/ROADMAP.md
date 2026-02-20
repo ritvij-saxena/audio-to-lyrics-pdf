@@ -67,7 +67,7 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 03-01-PLAN.md — PDF polish: NotoSans font, 25mm margins, page numbers, remove _latin1_safe()
+- [x] 03-01-PLAN.md — PDF polish: NotoSans font, 25mm margins, page numbers, remove _latin1_safe()
 - [ ] 03-02-PLAN.md — Language threading: -l auto bug fix + language dropdown in web UI
 - [ ] 03-03-PLAN.md — End-to-end verification: rebuild image and human-confirm PDF and language flow
 
@@ -91,5 +91,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 |-------|----------------|--------|-----------|
 | 1. Pipeline Foundation | 4/4 | Complete | 2026-02-19 |
 | 2. Web UI and Progress | 5/5 | Complete | 2026-02-19 |
-| 3. PDF Polish and Language | 0/3 | Not started | - |
+| 3. PDF Polish and Language | 1/3 | In progress | - |
 | 4. Playlist Support | 0/? | Not started | - |

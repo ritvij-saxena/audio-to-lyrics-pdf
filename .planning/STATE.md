@@ -5,21 +5,21 @@
 See: .planning/PROJECT.md (updated 2026-02-18)
 
 **Core value:** Given a YouTube link, produce a formatted lyrics PDF — zero setup friction: git clone → docker compose up → done
-**Current focus:** Phase 2 — Web UI and Progress
+**Current focus:** Phase 3 — PDF Polish and Language
 
 ## Current Position
 
-Phase: 2 of 4 (Web UI and Progress)
-Plan: 5 of 5 in current phase
-Status: Phase 2 complete — all 5 plans done, human-verified
-Last activity: 2026-02-19 — Plan 02-05 complete (Docker image built, PYTHONPATH bug fixed, all 7 E2E tests human-verified)
+Phase: 3 of 4 (PDF Polish and Language)
+Plan: 1 of 3 in current phase
+Status: Phase 3 Plan 1 complete — PDF generator rewritten with NotoSans TTF, margins, page numbers
+Last activity: 2026-02-20 — Plan 03-01 complete (NotoSans font, _LyricsPDF subclass, 25mm margins, page footer, _latin1_safe removed)
 
-Progress: [██████████] 100% Phase 2 (5/5 plans)
+Progress: [##########] 33% Phase 3 (1/3 plans)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9
+- Total plans completed: 10
 - Average duration: 3 min
 - Total execution time: 0.3 hours
 
@@ -29,6 +29,7 @@ Progress: [██████████] 100% Phase 2 (5/5 plans)
 |-------|-------|-------|----------|
 | 01-pipeline-foundation | 4 | 13 min | 3 min |
 | 02-web-ui-and-progress | 5 | 21 min | 4 min |
+| 03-pdf-polish-and-language | 1 | 2 min | 2 min |
 
 **Recent Trend:**
 - Last 5 plans: 3 min
@@ -68,6 +69,10 @@ Recent decisions affecting current work:
 - [Phase 02-web-ui-and-progress Plan 04]: ENTRYPOINT removed from Dockerfile, CMD uvicorn used instead — docker compose up starts web server; run.sh overrides with --entrypoint python for CLI use
 - [Phase 02-web-ui-and-progress Plan 04]: No version pinning on fastapi or sse-starlette — consistent with yt-dlp unpinned policy; low breakage risk for simple SSE server
 - [Phase 02-web-ui-and-progress Plan 05]: PYTHONPATH=/app/src set in Dockerfile ENV — without this, uvicorn cannot resolve src.web_server:app because /app/src is not on sys.path by default in the runtime stage
+- [Phase 03-pdf-polish-and-language Plan 01]: _LyricsPDF(FPDF) subclass with footer() override — only fpdf2-supported pattern for per-page footers; footer() must use set_y(-15) to position below body
+- [Phase 03-pdf-polish-and-language Plan 01]: alias_nb_pages() must precede add_page() — called after produces literal {nb} string in footer instead of total page count
+- [Phase 03-pdf-polish-and-language Plan 01]: _latin1_safe() removed entirely — with NotoSans TTF loaded, stripping is harmful for non-Latin songs (would produce empty PDFs)
+- [Phase 03-pdf-polish-and-language Plan 01]: fonts-noto-core (not fonts-noto-cjk) — 12MB vs 56MB; CJK support deferred to v2
 
 ### Pending Todos
 
@@ -81,6 +86,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-19
-Stopped at: Completed 02-web-ui-and-progress/02-05-PLAN.md (Phase 2 complete — Docker image built, PYTHONPATH bug fixed, all 7 E2E tests human-verified)
+Last session: 2026-02-20
+Stopped at: Completed 03-pdf-polish-and-language/03-01-PLAN.md (NotoSans font, _LyricsPDF subclass, 25mm margins, page footer, _latin1_safe removed)
 Resume file: None

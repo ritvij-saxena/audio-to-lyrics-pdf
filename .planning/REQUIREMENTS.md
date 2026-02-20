@@ -20,9 +20,9 @@
 
 ### PDF Output
 
-- [ ] **PDF-01**: PDF contains the song title at the top of each song section
-- [ ] **PDF-02**: PDF contains transcribed lyrics formatted below the title (clean line breaks, readable font)
-- [ ] **PDF-03**: PDF is print-ready: proper margins, page numbers, readable font size
+- [x] **PDF-01**: PDF contains the song title at the top of each song section
+- [x] **PDF-02**: PDF contains transcribed lyrics formatted below the title (clean line breaks, readable font)
+- [x] **PDF-03**: PDF is print-ready: proper margins, page numbers, readable font size
 - [ ] **PDF-04**: Combined playlist PDF includes all songs in playlist order with clear section dividers between songs
 
 ### Setup & Architecture
@@ -72,9 +72,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PIPE-05 | Phase 3 | Pending |
 | UI-01 | Phase 2 | Complete |
 | UI-02 | Phase 4 | Pending |
-| PDF-01 | Phase 3 | Pending |
-| PDF-02 | Phase 3 | Pending |
-| PDF-03 | Phase 3 | Pending |
+| PDF-01 | Phase 3 | Complete |
+| PDF-02 | Phase 3 | Complete |
+| PDF-03 | Phase 3 | Complete |
 | PDF-04 | Phase 4 | Pending |
 | SETUP-01 | Phase 1 | Complete |
 | SETUP-02 | Phase 1 | Complete |
@@ -87,4 +87,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-02-18*
-*Last updated: 2026-02-18 after roadmap creation*
+*Last updated: 2026-02-20 after Phase 3 Plan 01 completion (PDF-01, PDF-02, PDF-03 marked complete)*
