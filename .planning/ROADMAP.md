@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Pipeline Foundation** - Docker environment + working download-transcribe-PDF pipeline for a single song
 - [x] **Phase 2: Web UI and Progress** - Browser-accessible interface with real-time processing feedback and PDF download
 - [x] **Phase 3: PDF Polish and Language** - Print-ready PDF output with clean formatting and language override support
-- [ ] **Phase 4: Playlist Support** - Batch processing of YouTube playlists with combined or per-song PDF output
+- [x] **Phase 4: Playlist Support** - Batch processing of YouTube playlists with combined or per-song PDF output (completed 2026-02-20)
 
 ## Phase Details
 
@@ -92,4 +92,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | 1. Pipeline Foundation | 4/4 | Complete | 2026-02-19 |
 | 2. Web UI and Progress | 5/5 | Complete | 2026-02-19 |
 | 3. PDF Polish and Language | 3/3 | Complete | 2026-02-19 |
-| 4. Playlist Support | 4/5 | In Progress|  |
+| 4. Playlist Support | 5/5 | Complete   | 2026-02-20 |

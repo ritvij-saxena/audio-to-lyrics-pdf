@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-02-18)
 Phase: 4 of 4 (Playlist Support)
 Plan: 5 of 5 in current phase — Plan 04-05 complete (all plans done)
 Status: Phase 4 COMPLETE — launcher scripts (start.command macOS, start.bat Windows) delivered in 04-05
-Last activity: 2026-02-20 — Plan 04-05 complete (double-clickable launchers for macOS and Windows — commits 2d4ba39, 1fa3090)
+Last activity: 2026-02-20 — Plan 04-04 complete (Docker E2E verification — human approved all four playlist scenarios: combined PDF, per-song zip, playlist progress UI, single-song regression)
 
 Progress: [#####################] 100% Phase 4 (5/5 plans)
 
@@ -39,6 +39,7 @@ Progress: [#####################] 100% Phase 4 (5/5 plans)
 *Updated after each plan completion*
 | Phase 04-playlist-support P02 | 2 | 2 tasks | 1 files |
 | Phase 04-playlist-support P05 | 3 | 2 tasks | 2 files |
+| Phase 04-playlist-support P04 | 5 | 2 tasks | 0 files |
 
 ## Accumulated Context
 
@@ -104,10 +105,10 @@ None yet.
 
 - whisper.cpp compilation on Alpine Linux: RESOLVED — switched to python:3.11-slim for both stages in Plan 01-01
 - FastAPI BackgroundTasks vs. asyncio.to_thread() behavior for long subprocesses — validate in Phase 2 before committing to one pattern
-- Docker daemon was not running during Plan 01-01 execution — `docker build --check` and `docker compose config` skipped; full validation deferred to Plan 04
+- Docker daemon was not running during Plan 01-01 execution — `docker build --check` and `docker compose config` skipped; full validation deferred to Plan 04. RESOLVED in Plan 04-04 — Docker image rebuilt successfully, all Phase 4 features verified end-to-end by human.
 
 ## Session Continuity
 
 Last session: 2026-02-20
-Stopped at: Completed 04-playlist-support/04-05-PLAN.md (start.command macOS launcher, start.bat Windows launcher — commits 2d4ba39, 1fa3090)
+Stopped at: Completed 04-playlist-support/04-04-PLAN.md (Docker E2E verification — human approved combined PDF, per-song zip, playlist progress UI, single-song regression)
 Resume file: None
