@@ -16,7 +16,7 @@
 ### Web UI
 
 - [x] **UI-01**: User can access a local web UI served from Docker (paste URL, start processing, download PDF)
-- [ ] **UI-02**: User can opt into one-PDF-per-song mode in web UI (toggle, off by default)
+- [x] **UI-02**: User can opt into one-PDF-per-song mode in web UI (toggle, off by default)
 
 ### PDF Output
 
@@ -71,7 +71,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PIPE-04 | Phase 2 | Complete |
 | PIPE-05 | Phase 3 | Complete |
 | UI-01 | Phase 2 | Complete |
-| UI-02 | Phase 4 | Pending |
+| UI-02 | Phase 4 | Complete |
 | PDF-01 | Phase 3 | Complete |
 | PDF-02 | Phase 3 | Complete |
 | PDF-03 | Phase 3 | Complete |

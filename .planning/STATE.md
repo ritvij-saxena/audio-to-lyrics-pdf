@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-18)
 ## Current Position
 
 Phase: 4 of 4 (Playlist Support)
-Plan: 1 of 3 in current phase — Plan 04-01 complete
-Status: Phase 4 in progress — backend pipeline for playlist detection and processing complete
-Last activity: 2026-02-20 — Plan 04-01 complete (YouTubeSource playlist methods, generate_combined_pdf, run_playlist_pipeline)
+Plan: 3 of 5 in current phase — Plan 04-03 complete
+Status: Phase 4 in progress — playlist UI changes complete (English notice, checkbox, SSE progress, zip download path)
+Last activity: 2026-02-20 — Plan 04-03 complete (English notice, one-per-song checkbox, playlist-status SSE display, zip done state)
 
-Progress: [#######--------------] 33% Phase 4 (1/3 plans)
+Progress: [###########----------] 60% Phase 4 (3/5 plans)
 
 ## Performance Metrics
 
@@ -30,7 +30,7 @@ Progress: [#######--------------] 33% Phase 4 (1/3 plans)
 | 01-pipeline-foundation | 4 | 13 min | 3 min |
 | 02-web-ui-and-progress | 5 | 21 min | 4 min |
 | 03-pdf-polish-and-language | 3 | 8 min | 3 min |
-| 04-playlist-support | 1 (of 3) | 2 min | 2 min |
+| 04-playlist-support | 3 (of 5) | 3 min | 1 min |
 
 **Recent Trend:**
 - Last 5 plans: 3 min
@@ -85,6 +85,9 @@ Recent decisions affecting current work:
 - [Phase 04-playlist-support Plan 01]: Per-song TemporaryDirectory lifecycle — one per song, cleaned before next download, prevents disk exhaustion on large playlists
 - [Phase 04-playlist-support Plan 01]: Partial failure tolerance — single failed song emits warning and continues; only all-songs-failed raises RuntimeError
 - [Phase 04-playlist-support Plan 01]: Combined PDF default (one_per_song=False) — web server Plan 02 decides mode based on UI option
+- [Phase 04-playlist-support Plan 03]: playlist_zip SSE done event uses JSON parse with try/catch fallback — single-song done events remain plain filenames; no breaking change
+- [Phase 04-playlist-support Plan 03]: lang-notice placed outside input-section div so it persists in both idle and error states — locked user requirement
+- [Phase 04-playlist-support Plan 03]: SSE progress branching: STEPS.indexOf >= 0 activates step indicator; else shows in playlistStatus — extensible for future event types
 
 ### Pending Todos
 
@@ -99,5 +102,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-20
-Stopped at: Completed 04-playlist-support/04-01-PLAN.md (playlist detection + entry listing on YouTubeSource, generate_combined_pdf, run_playlist_pipeline — commits 91e1ffb, 9409865, 4e8e64c)
+Stopped at: Completed 04-playlist-support/04-03-PLAN.md (English notice, one-per-song checkbox, playlist SSE progress, zip done state — commits 6988711, 1623de1)
 Resume file: None
