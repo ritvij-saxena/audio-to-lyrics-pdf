@@ -11,7 +11,7 @@
 - [ ] **PIPE-02**: Output is always one PDF by default — single song URL produces one PDF, playlist URL produces one combined PDF with all songs in order
 - [ ] **PIPE-03**: User can opt into one PDF per song (via flag or UI toggle) — only relevant for playlist input
 - [x] **PIPE-04**: System shows real-time transcription progress during processing (not a silent hang)
-- [ ] **PIPE-05**: System auto-detects song language; user can override with a language setting
+- [x] **PIPE-05**: System auto-detects song language; user can override with a language setting
 
 ### Web UI
 
@@ -69,7 +69,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PIPE-02 | Phase 4 | Pending |
 | PIPE-03 | Phase 4 | Pending |
 | PIPE-04 | Phase 2 | Complete |
-| PIPE-05 | Phase 3 | Pending |
+| PIPE-05 | Phase 3 | Complete |
 | UI-01 | Phase 2 | Complete |
 | UI-02 | Phase 4 | Pending |
 | PDF-01 | Phase 3 | Complete |
@@ -87,4 +87,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-02-18*
-*Last updated: 2026-02-20 after Phase 3 Plan 01 completion (PDF-01, PDF-02, PDF-03 marked complete)*
+*Last updated: 2026-02-20 after Phase 3 Plan 02 completion (PIPE-05 marked complete)*

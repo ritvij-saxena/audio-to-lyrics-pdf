@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-18)
 ## Current Position
 
 Phase: 3 of 4 (PDF Polish and Language)
-Plan: 1 of 3 in current phase
-Status: Phase 3 Plan 1 complete — PDF generator rewritten with NotoSans TTF, margins, page numbers
-Last activity: 2026-02-20 — Plan 03-01 complete (NotoSans font, _LyricsPDF subclass, 25mm margins, page footer, _latin1_safe removed)
+Plan: 2 of 3 in current phase
+Status: Phase 3 Plan 2 complete — language threading added (-l auto fix + UI dropdown + Pydantic field)
+Last activity: 2026-02-20 — Plan 03-02 complete (transcribe -l flag, pipeline language kwarg, ProcessRequest language field, HTML select dropdown)
 
-Progress: [##########] 33% Phase 3 (1/3 plans)
+Progress: [####################] 67% Phase 3 (2/3 plans)
 
 ## Performance Metrics
 
@@ -29,7 +29,7 @@ Progress: [##########] 33% Phase 3 (1/3 plans)
 |-------|-------|-------|----------|
 | 01-pipeline-foundation | 4 | 13 min | 3 min |
 | 02-web-ui-and-progress | 5 | 21 min | 4 min |
-| 03-pdf-polish-and-language | 1 | 2 min | 2 min |
+| 03-pdf-polish-and-language | 2 | 3 min | 2 min |
 
 **Recent Trend:**
 - Last 5 plans: 3 min
@@ -73,6 +73,9 @@ Recent decisions affecting current work:
 - [Phase 03-pdf-polish-and-language Plan 01]: alias_nb_pages() must precede add_page() — called after produces literal {nb} string in footer instead of total page count
 - [Phase 03-pdf-polish-and-language Plan 01]: _latin1_safe() removed entirely — with NotoSans TTF loaded, stripping is harmful for non-Latin songs (would produce empty PDFs)
 - [Phase 03-pdf-polish-and-language Plan 01]: fonts-noto-core (not fonts-noto-cjk) — 12MB vs 56MB; CJK support deferred to v2
+- [Phase 03-pdf-polish-and-language Plan 02]: language defaults to 'auto' at every layer — omitting language arg is safe and backward-compatible with CLI usage
+- [Phase 03-pdf-polish-and-language Plan 02]: Fixed <select> dropdown is the validation strategy — no free-text input eliminates invalid ISO code injection risk; no server-side validation needed
+- [Phase 03-pdf-polish-and-language Plan 02]: resetToIdle() resets dropdown to 'auto' so next song always starts in auto-detect mode
 
 ### Pending Todos
 
@@ -87,5 +90,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-20
-Stopped at: Completed 03-pdf-polish-and-language/03-01-PLAN.md (NotoSans font, _LyricsPDF subclass, 25mm margins, page footer, _latin1_safe removed)
+Stopped at: Completed 03-pdf-polish-and-language/03-02-PLAN.md (language threading: -l flag in transcribe, kwarg in pipeline, Pydantic field in web_server, dropdown in index.html)
 Resume file: None
