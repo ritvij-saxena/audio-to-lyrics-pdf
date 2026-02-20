@@ -1,16 +1,18 @@
 import asyncio
 import subprocess
+from io import BytesIO
+import zipfile
 from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 import yt_dlp.utils
 
-from pipeline import run_pipeline
+from pipeline import run_pipeline, run_playlist_pipeline
 
 OUTPUT_DIR = Path("/output")
 app = FastAPI()
@@ -21,6 +23,7 @@ app = FastAPI()
 job_lock = asyncio.Lock()
 job_queue: Optional[asyncio.Queue] = None
 job_pdf_path: Optional[Path] = None
+job_pdf_paths: list = []   # populated for playlist jobs; empty for single-song jobs
 job_error_user: Optional[str] = None
 job_error_detail: Optional[str] = None
 
@@ -44,28 +47,69 @@ def _map_error(exc: Exception, dev_mode: bool) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Keepalive — emit SSE comment pings to prevent proxy/browser timeout
+# ---------------------------------------------------------------------------
+async def _keepalive() -> None:
+    """Emit SSE comment pings every 15 s to prevent proxy/browser SSE timeout."""
+    try:
+        while True:
+            await asyncio.sleep(15)
+            if job_queue is not None:
+                job_queue.put_nowait({"event": "ping", "data": ""})
+    except asyncio.CancelledError:
+        pass
+
+
+# ---------------------------------------------------------------------------
 # Background job runner
 # ---------------------------------------------------------------------------
-async def _run_job(url: str, language: str = "auto") -> None:
+async def _run_job(url: str, language: str = "auto", one_per_song: bool = False) -> None:
     """Run the pipeline in a thread pool and push progress events to job_queue."""
-    global job_pdf_path, job_error_user, job_error_detail
+    global job_pdf_path, job_pdf_paths, job_error_user, job_error_detail
 
     loop = asyncio.get_event_loop()
 
     def progress_cb(msg: str) -> None:
         loop.call_soon_threadsafe(job_queue.put_nowait, {"event": "progress", "data": msg})
 
+    # Keepalive: emit SSE comment ping every 15 s to prevent proxy timeout
+    keepalive_task = asyncio.ensure_future(_keepalive())
+
     try:
-        pdf_path = await loop.run_in_executor(None, lambda: run_pipeline(url, progress_cb, language=language))
-        job_pdf_path = pdf_path
-        job_queue.put_nowait({"event": "done", "data": Path(pdf_path).name})
+        from sources.youtube import YouTubeSource
+        _src = YouTubeSource()
+        is_pl = await loop.run_in_executor(None, lambda: _src.is_playlist(url))
+
+        if is_pl:
+            paths = await loop.run_in_executor(
+                None,
+                lambda: run_playlist_pipeline(url, progress_cb, language=language, one_per_song=one_per_song)
+            )
+            job_pdf_paths = paths
+            if one_per_song:
+                # Signal zip download
+                import json
+                job_queue.put_nowait({"event": "done", "data": json.dumps({
+                    "type": "playlist_zip",
+                    "count": len(paths),
+                })})
+            else:
+                # Single combined PDF
+                combined = paths[0]
+                job_pdf_path = combined
+                job_queue.put_nowait({"event": "done", "data": combined.name})
+        else:
+            pdf_path = await loop.run_in_executor(None, lambda: run_pipeline(url, progress_cb, language=language))
+            job_pdf_path = pdf_path
+            job_queue.put_nowait({"event": "done", "data": Path(pdf_path).name})
+
     except Exception as exc:
         job_error_user = _map_error(exc, dev_mode=False)
         job_error_detail = _map_error(exc, dev_mode=True)
-        # data=None signals SSE generator to substitute appropriate version
         job_queue.put_nowait({"event": "error", "data": None})
     finally:
-        job_queue.put_nowait(None)  # sentinel — signals SSE generator to stop
+        keepalive_task.cancel()
+        job_queue.put_nowait(None)
         job_lock.release()
 
 
@@ -75,6 +119,7 @@ async def _run_job(url: str, language: str = "auto") -> None:
 class ProcessRequest(BaseModel):
     url: str
     language: str = "auto"   # ISO 639-1 code or "auto"; validated by fixed UI dropdown
+    one_per_song: bool = False
 
 
 # ---------------------------------------------------------------------------
@@ -86,7 +131,7 @@ async def process(body: ProcessRequest) -> JSONResponse:
 
     Returns 409 if a job is already running, 200 with {"status": "started"} otherwise.
     """
-    global job_queue, job_pdf_path, job_error_user, job_error_detail
+    global job_queue, job_pdf_path, job_pdf_paths, job_error_user, job_error_detail
 
     if job_lock.locked():
         return JSONResponse(status_code=409, content={"error": "A job is already running."})
@@ -96,10 +141,11 @@ async def process(body: ProcessRequest) -> JSONResponse:
     # Reset job state for the new run
     job_queue = asyncio.Queue()
     job_pdf_path = None
+    job_pdf_paths = []
     job_error_user = None
     job_error_detail = None
 
-    asyncio.create_task(_run_job(body.url, body.language))
+    asyncio.create_task(_run_job(body.url, body.language, body.one_per_song))
 
     return JSONResponse(content={"status": "started"})
 
@@ -145,6 +191,30 @@ async def download(filename: str) -> FileResponse:
         return JSONResponse(status_code=404, content={"error": "File not found."})
 
     return FileResponse(pdf_path, media_type="application/pdf", filename=safe_name)
+
+
+@app.get("/download-zip")
+async def download_zip() -> StreamingResponse:
+    """Serve a zip of all per-song PDFs for playlist jobs.
+
+    Only valid after a completed playlist job with one_per_song=True.
+    Returns 404 if no per-song PDFs are available.
+    """
+    if not job_pdf_paths:
+        return JSONResponse(status_code=404, content={"error": "No zip available."})
+
+    zip_buffer = BytesIO()
+    with zipfile.ZipFile(zip_buffer, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for pdf_path in job_pdf_paths:
+            if pdf_path.exists():
+                zf.write(pdf_path, arcname=pdf_path.name)
+    zip_buffer.seek(0)  # CRITICAL: seek to start before StreamingResponse reads — omitting produces 0-byte download
+
+    return StreamingResponse(
+        zip_buffer,
+        media_type="application/zip",
+        headers={"Content-Disposition": "attachment; filename=playlist_lyrics.zip"},
+    )
 
 
 # ---------------------------------------------------------------------------
