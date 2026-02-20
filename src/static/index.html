@@ -132,6 +132,9 @@
     const downloadLink    = document.getElementById('download-link');
     const anotherBtn      = document.getElementById('another-btn');
     const stepItems       = Array.from(document.querySelectorAll('#steps li'));
+    const onePerSongCb    = document.getElementById('one-per-song-cb');
+    const playlistStatus  = document.getElementById('playlist-status');
+    const zipDownloadLink = document.getElementById('zip-download-link');
 
     // Enable Start button only when input has a value
     urlInput.addEventListener('input', () => {
@@ -161,6 +164,7 @@
       } else if (state === 'processing') {
         progressSection.classList.remove('hidden');
         stepItems.forEach(li => li.classList.remove('step-active', 'step-done'));
+        playlistStatus.textContent = '';
       } else if (state === 'done') {
         doneSection.classList.remove('hidden');
         const filename = data || 'lyrics.pdf';
@@ -188,6 +192,10 @@
       setState('idle');
       urlInput.value = '';
       startBtn.disabled = true;
+      onePerSongCb.checked = false;
+      playlistStatus.textContent = '';
+      downloadLink.classList.remove('hidden');
+      zipDownloadLink.classList.add('hidden');
     }
 
     // -----------------------------------------------------------------
@@ -204,7 +212,7 @@
         resp = await fetch('/process', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({url, language: 'auto'})
+          body: JSON.stringify({url, language: 'auto', one_per_song: onePerSongCb.checked})
         });
       } catch (_) {
         setState('error', 'Could not reach the server. Please check your connection.');
@@ -228,12 +236,33 @@
 
       evtSource.addEventListener('progress', (e) => {
         const idx = STEPS.indexOf(e.data);
-        if (idx >= 0) setActiveStep(idx);
+        if (idx >= 0) {
+          setActiveStep(idx);
+          playlistStatus.textContent = '';   // clear on single-song step match
+        } else {
+          playlistStatus.textContent = e.data;  // playlist free-form status
+        }
       });
 
       evtSource.addEventListener('done', (e) => {
         evtSource.close(); // CRITICAL: prevents auto-reconnect
-        setState('done', e.data);
+        // Try to parse as JSON (playlist_zip mode) — fall back to plain filename (single-song mode)
+        let data;
+        try { data = JSON.parse(e.data); } catch (_) { data = null; }
+
+        if (data && data.type === 'playlist_zip') {
+          // Per-song mode: show zip download link
+          const count = data.count || 0;
+          setState('done', null);
+          doneFilename.textContent = `${count} song PDF${count !== 1 ? 's' : ''} — download as zip`;
+          downloadLink.classList.add('hidden');
+          zipDownloadLink.classList.remove('hidden');
+        } else {
+          // Single PDF (single song or combined playlist)
+          downloadLink.classList.remove('hidden');
+          zipDownloadLink.classList.add('hidden');
+          setState('done', e.data);
+        }
       });
 
       evtSource.addEventListener('error', (e) => {
