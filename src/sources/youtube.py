@@ -10,7 +10,34 @@ class YouTubeSource(AudioSource):
     """Audio source plugin for YouTube URLs."""
 
     def validate_url(self, url: str) -> bool:
-        return "youtube.com/watch" in url or "youtu.be/" in url
+        return (
+            "youtube.com/watch" in url
+            or "youtu.be/" in url
+            or "youtube.com/playlist" in url
+        )
+
+    def is_playlist(self, url: str) -> bool:
+        """Return True if the URL resolves to a playlist (not a single video)."""
+        ydl_opts = {"quiet": True, "no_warnings": True, "extract_flat": True}
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+        return info.get("_type") in ("playlist", "multi_video")
+
+    def get_playlist_entries(self, url: str) -> list[dict]:
+        """Return a list of entry dicts for each video in the playlist.
+
+        Uses extract_flat='in_playlist' for lightweight stubs (no download).
+        Materialises the generator immediately — entries is consumed after one pass.
+        Each dict contains at minimum 'title' and 'url' keys.
+        """
+        ydl_opts = {
+            "quiet": True,
+            "no_warnings": True,
+            "extract_flat": "in_playlist",
+        }
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+        return list(info.get("entries", []))
 
     def get_metadata(self, url: str) -> TrackMetadata:
         ydl_opts = {
