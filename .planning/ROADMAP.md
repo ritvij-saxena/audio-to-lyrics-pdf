@@ -64,7 +64,12 @@ Plans:
   2. Lyrics are formatted with clean line breaks and a readable font — not a wall of raw text
   3. The PDF is print-ready: proper margins, page numbers, font size appropriate for reading on paper
   4. Whisper auto-detects the song language; user can override the language via a UI setting
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — PDF polish: NotoSans font, 25mm margins, page numbers, remove _latin1_safe()
+- [ ] 03-02-PLAN.md — Language threading: -l auto bug fix + language dropdown in web UI
+- [ ] 03-03-PLAN.md — End-to-end verification: rebuild image and human-confirm PDF and language flow
 
 ### Phase 4: Playlist Support
 **Goal**: Users can paste a YouTube playlist URL and receive a single combined PDF (or one-per-song, by choice) — the same zero-friction experience as single songs
@@ -86,5 +91,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 |-------|----------------|--------|-----------|
 | 1. Pipeline Foundation | 4/4 | Complete | 2026-02-19 |
 | 2. Web UI and Progress | 5/5 | Complete | 2026-02-19 |
-| 3. PDF Polish and Language | 0/? | Not started | - |
+| 3. PDF Polish and Language | 0/3 | Not started | - |
 | 4. Playlist Support | 0/? | Not started | - |
