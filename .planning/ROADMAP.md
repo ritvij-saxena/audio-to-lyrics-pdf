@@ -92,4 +92,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | 1. Pipeline Foundation | 4/4 | Complete | 2026-02-19 |
 | 2. Web UI and Progress | 5/5 | Complete | 2026-02-19 |
 | 3. PDF Polish and Language | 3/3 | Complete | 2026-02-19 |
-| 4. Playlist Support | 1/5 | In Progress|  |
+| 4. Playlist Support | 3/5 | In Progress|  |

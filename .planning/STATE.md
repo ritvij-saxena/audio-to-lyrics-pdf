@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-02-18)
 ## Current Position
 
 Phase: 4 of 4 (Playlist Support)
-Plan: 3 of 5 in current phase — Plan 04-03 complete
-Status: Phase 4 in progress — playlist UI changes complete (English notice, checkbox, SSE progress, zip download path)
-Last activity: 2026-02-20 — Plan 04-03 complete (English notice, one-per-song checkbox, playlist-status SSE display, zip done state)
+Plan: 3 of 5 in current phase — Plan 04-03 complete (04-02 also now complete retroactively)
+Status: Phase 4 in progress — web server playlist routing, /download-zip endpoint, keepalive pings (04-02); playlist UI (04-03)
+Last activity: 2026-02-20 — Plan 04-02 complete (web server playlist routing, job_pdf_paths, /download-zip, SSE keepalive)
 
 Progress: [###########----------] 60% Phase 4 (3/5 plans)
 
@@ -37,6 +37,7 @@ Progress: [###########----------] 60% Phase 4 (3/5 plans)
 - Trend: stable
 
 *Updated after each plan completion*
+| Phase 04-playlist-support P02 | 2 | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -88,6 +89,8 @@ Recent decisions affecting current work:
 - [Phase 04-playlist-support Plan 03]: playlist_zip SSE done event uses JSON parse with try/catch fallback — single-song done events remain plain filenames; no breaking change
 - [Phase 04-playlist-support Plan 03]: lang-notice placed outside input-section div so it persists in both idle and error states — locked user requirement
 - [Phase 04-playlist-support Plan 03]: SSE progress branching: STEPS.indexOf >= 0 activates step indicator; else shows in playlistStatus — extensible for future event types
+- [Phase 04-playlist-support]: job_pdf_paths list separate from job_pdf_path scalar — avoids type collision; playlist needs list, single needs Path
+- [Phase 04-playlist-support]: zip_filename fixed as playlist_lyrics.zip in Content-Disposition, omitted from done event — avoids coupling web_server to playlist title logic in pipeline
 
 ### Pending Todos
 
