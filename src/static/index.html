@@ -19,7 +19,10 @@
       padding: 40px 36px; width: 100%; max-width: 520px;
     }
     h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; margin-bottom: 6px; color: #111; }
-    .subtitle { color: #666; font-size: .95rem; margin-bottom: 28px; line-height: 1.4; }
+    .subtitle { color: #666; font-size: .95rem; margin-bottom: 10px; line-height: 1.4; }
+    .lang-notice {
+      font-size: .8rem; color: #9ca3af; margin-bottom: 20px; line-height: 1.4;
+    }
     .error {
       background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px;
       color: #dc2626; font-size: .88rem; line-height: 1.5;
@@ -39,6 +42,14 @@
     }
     .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
     .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+    .toggle-row {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+    }
+    .toggle-row label { font-size: .88rem; color: #555; cursor: pointer; }
+    .toggle-row input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-color: #2563eb; }
+    .playlist-status {
+      font-size: .88rem; color: #2563eb; margin-top: 8px; min-height: 1.2em; word-break: break-word;
+    }
     .btn-secondary {
       display: inline-block; background: none; color: #2563eb; border: none;
       font-size: .9rem; font-weight: 500; padding: 8px 0; cursor: pointer;
@@ -72,12 +83,17 @@
 <body>
   <div class="card">
     <h1>Audio to Lyrics PDF</h1>
-    <p class="subtitle">Paste a YouTube song link to generate a lyrics PDF</p>
+    <p class="subtitle">Paste a YouTube song or playlist link to generate a lyrics PDF</p>
+    <p class="lang-notice">Best results with English songs &mdash; whisper small model limitation</p>
 
     <!-- State: IDLE / ERROR -->
     <div id="input-section">
       <div id="error-box" class="error hidden"></div>
       <input id="url-input" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
+      <div class="toggle-row">
+        <input type="checkbox" id="one-per-song-cb">
+        <label for="one-per-song-cb">One PDF per song (downloads as a zip file)</label>
+      </div>
       <button id="start-btn" class="btn-primary" disabled>Generate Lyrics PDF</button>
     </div>
 
@@ -88,7 +104,8 @@
         <li data-step="1"><div class="spinner"></div><span class="step-icon"></span>Transcribing...</li>
         <li data-step="2"><div class="spinner"></div><span class="step-icon"></span>Generating PDF...</li>
       </ul>
-      <p class="time-hint">This takes 1&ndash;3 minutes</p>
+      <p class="time-hint">Single songs: 1&ndash;3 min &bull; Playlists: may take longer</p>
+      <p id="playlist-status" class="playlist-status"></p>
     </div>
 
     <!-- State: DONE -->
@@ -96,6 +113,7 @@
       <p class="done-msg">Your lyrics PDF is ready.</p>
       <p id="done-filename" class="filename"></p>
       <a id="download-link" class="btn-primary" href="#">Download PDF</a><br>
+      <a id="zip-download-link" class="btn-primary hidden" href="/download-zip" download="playlist_lyrics.zip">Download ZIP</a><br>
       <button id="another-btn" class="btn-secondary">Process another song</button>
     </div>
   </div>
