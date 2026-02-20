@@ -46,7 +46,7 @@ def _map_error(exc: Exception, dev_mode: bool) -> str:
 # ---------------------------------------------------------------------------
 # Background job runner
 # ---------------------------------------------------------------------------
-async def _run_job(url: str) -> None:
+async def _run_job(url: str, language: str = "auto") -> None:
     """Run the pipeline in a thread pool and push progress events to job_queue."""
     global job_pdf_path, job_error_user, job_error_detail
 
@@ -56,7 +56,7 @@ async def _run_job(url: str) -> None:
         loop.call_soon_threadsafe(job_queue.put_nowait, {"event": "progress", "data": msg})
 
     try:
-        pdf_path = await loop.run_in_executor(None, lambda: run_pipeline(url, progress_cb))
+        pdf_path = await loop.run_in_executor(None, lambda: run_pipeline(url, progress_cb, language=language))
         job_pdf_path = pdf_path
         job_queue.put_nowait({"event": "done", "data": Path(pdf_path).name})
     except Exception as exc:
@@ -74,6 +74,7 @@ async def _run_job(url: str) -> None:
 # ---------------------------------------------------------------------------
 class ProcessRequest(BaseModel):
     url: str
+    language: str = "auto"   # ISO 639-1 code or "auto"; validated by fixed UI dropdown
 
 
 # ---------------------------------------------------------------------------
@@ -98,7 +99,7 @@ async def process(body: ProcessRequest) -> JSONResponse:
     job_error_user = None
     job_error_detail = None
 
-    asyncio.create_task(_run_job(body.url))
+    asyncio.create_task(_run_job(body.url, body.language))
 
     return JSONResponse(content={"status": "started"})
 
