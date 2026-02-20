@@ -27,14 +27,16 @@ def generate_pdf(text: str, meta: TrackMetadata, output_path: Path) -> None:
 
     pdf.add_page()
 
-    # Title block — centered, bold, 18pt
-    pdf.set_font("NotoSans", "B", 18)
-    pdf.cell(0, 14, meta.title, align="C", new_x="LMARGIN", new_y="NEXT")
+    # Title block — shrink font for long titles so they fit on one line
+    title = meta.title
+    title_size = 18 if len(title) <= 50 else 14 if len(title) <= 80 else 11
+    pdf.set_font("NotoSans", "B", title_size)
+    pdf.multi_cell(0, title_size * 0.8, title, align="C")
 
-    # Artist — centered, regular, 12pt (omitted if empty string)
+    # Artist — centered, regular, 11pt (omitted if empty string)
     if meta.artist:
-        pdf.set_font("NotoSans", "", 12)
-        pdf.cell(0, 9, meta.artist, align="C", new_x="LMARGIN", new_y="NEXT")
+        pdf.set_font("NotoSans", "", 11)
+        pdf.multi_cell(0, 9, meta.artist, align="C")
 
     pdf.ln(8)
 
