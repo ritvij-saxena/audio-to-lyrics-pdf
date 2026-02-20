@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Pipeline Foundation** - Docker environment + working download-transcribe-PDF pipeline for a single song
 - [x] **Phase 2: Web UI and Progress** - Browser-accessible interface with real-time processing feedback and PDF download
-- [ ] **Phase 3: PDF Polish and Language** - Print-ready PDF output with clean formatting and language override support
+- [x] **Phase 3: PDF Polish and Language** - Print-ready PDF output with clean formatting and language override support
 - [ ] **Phase 4: Playlist Support** - Batch processing of YouTube playlists with combined or per-song PDF output
 
 ## Phase Details
@@ -69,7 +69,7 @@ Plans:
 Plans:
 - [x] 03-01-PLAN.md — PDF polish: NotoSans font, 25mm margins, page numbers, remove _latin1_safe()
 - [x] 03-02-PLAN.md — Language threading: -l auto bug fix + language dropdown in web UI
-- [ ] 03-03-PLAN.md — End-to-end verification: rebuild image and human-confirm PDF and language flow
+- [x] 03-03-PLAN.md — End-to-end verification: rebuild image and human-confirm PDF and language flow
 
 ### Phase 4: Playlist Support
 **Goal**: Users can paste a YouTube playlist URL and receive a single combined PDF (or one-per-song, by choice) — the same zero-friction experience as single songs
@@ -91,5 +91,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 |-------|----------------|--------|-----------|
 | 1. Pipeline Foundation | 4/4 | Complete | 2026-02-19 |
 | 2. Web UI and Progress | 5/5 | Complete | 2026-02-19 |
-| 3. PDF Polish and Language | 2/3 | In progress | - |
+| 3. PDF Polish and Language | 3/3 | Complete | 2026-02-19 |
 | 4. Playlist Support | 0/? | Not started | - |

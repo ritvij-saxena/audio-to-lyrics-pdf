@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-18)
 ## Current Position
 
 Phase: 3 of 4 (PDF Polish and Language)
-Plan: 2 of 3 in current phase
-Status: Phase 3 Plan 2 complete — language threading added (-l auto fix + UI dropdown + Pydantic field)
-Last activity: 2026-02-20 — Plan 03-02 complete (transcribe -l flag, pipeline language kwarg, ProcessRequest language field, HTML select dropdown)
+Plan: 3 of 3 in current phase — PHASE 3 COMPLETE
+Status: Phase 3 complete — E2E verification human-approved; post-plan fixes applied (adaptive title font, dropdown removed)
+Last activity: 2026-02-19 — Plan 03-03 complete (Docker prereq checks passed, human approved English song test, af1c726 post-plan fixes)
 
-Progress: [####################] 67% Phase 3 (2/3 plans)
+Progress: [####################] 100% Phase 3 (3/3 plans)
 
 ## Performance Metrics
 
@@ -29,7 +29,7 @@ Progress: [####################] 67% Phase 3 (2/3 plans)
 |-------|-------|-------|----------|
 | 01-pipeline-foundation | 4 | 13 min | 3 min |
 | 02-web-ui-and-progress | 5 | 21 min | 4 min |
-| 03-pdf-polish-and-language | 2 | 3 min | 2 min |
+| 03-pdf-polish-and-language | 3 | 8 min | 3 min |
 
 **Recent Trend:**
 - Last 5 plans: 3 min
@@ -76,6 +76,9 @@ Recent decisions affecting current work:
 - [Phase 03-pdf-polish-and-language Plan 02]: language defaults to 'auto' at every layer — omitting language arg is safe and backward-compatible with CLI usage
 - [Phase 03-pdf-polish-and-language Plan 02]: Fixed <select> dropdown is the validation strategy — no free-text input eliminates invalid ISO code injection risk; no server-side validation needed
 - [Phase 03-pdf-polish-and-language Plan 02]: resetToIdle() resets dropdown to 'auto' so next song always starts in auto-detect mode
+- [Phase 03-pdf-polish-and-language Plan 03]: Title font scales adaptively (18→14→11pt) based on character count — long YouTube titles overflow at fixed 18pt
+- [Phase 03-pdf-polish-and-language Plan 03]: Language dropdown removed from UI — auto-detect sufficient for MVP; backend language threading intact for future use
+- [Phase 03-pdf-polish-and-language Plan 03]: Hindi songs are a known ggml-small limitation — not a pipeline bug; configurable model deferred to v2
 
 ### Pending Todos
 
@@ -90,5 +93,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-20
-Stopped at: Completed 03-pdf-polish-and-language/03-02-PLAN.md (language threading: -l flag in transcribe, kwarg in pipeline, Pydantic field in web_server, dropdown in index.html)
+Stopped at: Completed 03-pdf-polish-and-language/03-03-PLAN.md (E2E verification: Docker prereq checks, human-approved English song test, post-plan fixes af1c726 — adaptive title font and dropdown removal)
 Resume file: None
