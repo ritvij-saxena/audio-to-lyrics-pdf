@@ -17,11 +17,13 @@ class YouTubeSource(AudioSource):
         )
 
     def is_playlist(self, url: str) -> bool:
-        """Return True if the URL resolves to a playlist (not a single video)."""
-        ydl_opts = {"quiet": True, "no_warnings": True, "extract_flat": True}
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(url, download=False)
-        return info.get("_type") in ("playlist", "multi_video")
+        """Return True if the URL is a YouTube playlist URL.
+
+        Uses URL string matching — no yt-dlp API call needed.
+        A URL with watch?v= is treated as a single video even if it has &list=
+        (user copied URL while browsing a playlist; we process the video only).
+        """
+        return "youtube.com/playlist" in url
 
     def get_playlist_entries(self, url: str) -> list[dict]:
         """Return a list of entry dicts for each video in the playlist.
