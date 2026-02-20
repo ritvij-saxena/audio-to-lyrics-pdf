@@ -8,8 +8,8 @@
 ### Pipeline
 
 - [x] **PIPE-01**: User can paste a single YouTube song URL and receive a lyrics PDF
-- [ ] **PIPE-02**: Output is always one PDF by default — single song URL produces one PDF, playlist URL produces one combined PDF with all songs in order
-- [ ] **PIPE-03**: User can opt into one PDF per song (via flag or UI toggle) — only relevant for playlist input
+- [x] **PIPE-02**: Output is always one PDF by default — single song URL produces one PDF, playlist URL produces one combined PDF with all songs in order
+- [x] **PIPE-03**: User can opt into one PDF per song (via flag or UI toggle) — only relevant for playlist input
 - [x] **PIPE-04**: System shows real-time transcription progress during processing (not a silent hang)
 - [x] **PIPE-05**: System auto-detects song language; user can override with a language setting
 
@@ -23,7 +23,7 @@
 - [x] **PDF-01**: PDF contains the song title at the top of each song section
 - [x] **PDF-02**: PDF contains transcribed lyrics formatted below the title (clean line breaks, readable font)
 - [x] **PDF-03**: PDF is print-ready: proper margins, page numbers, readable font size
-- [ ] **PDF-04**: Combined playlist PDF includes all songs in playlist order with clear section dividers between songs
+- [x] **PDF-04**: Combined playlist PDF includes all songs in playlist order with clear section dividers between songs
 
 ### Setup & Architecture
 
@@ -66,8 +66,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | PIPE-01 | Phase 1 | Complete |
-| PIPE-02 | Phase 4 | Pending |
-| PIPE-03 | Phase 4 | Pending |
+| PIPE-02 | Phase 4 | Complete |
+| PIPE-03 | Phase 4 | Complete |
 | PIPE-04 | Phase 2 | Complete |
 | PIPE-05 | Phase 3 | Complete |
 | UI-01 | Phase 2 | Complete |
@@ -75,7 +75,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PDF-01 | Phase 3 | Complete |
 | PDF-02 | Phase 3 | Complete |
 | PDF-03 | Phase 3 | Complete |
-| PDF-04 | Phase 4 | Pending |
+| PDF-04 | Phase 4 | Complete |
 | SETUP-01 | Phase 1 | Complete |
 | SETUP-02 | Phase 1 | Complete |
 | ARCH-01 | Phase 1 | Complete |

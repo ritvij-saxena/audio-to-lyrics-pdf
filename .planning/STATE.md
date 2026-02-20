@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-02-18)
 
 **Core value:** Given a YouTube link, produce a formatted lyrics PDF — zero setup friction: git clone → docker compose up → done
-**Current focus:** Phase 3 — PDF Polish and Language
+**Current focus:** Phase 4 — Playlist Support
 
 ## Current Position
 
-Phase: 3 of 4 (PDF Polish and Language)
-Plan: 3 of 3 in current phase — PHASE 3 COMPLETE
-Status: Phase 3 complete — E2E verification human-approved; post-plan fixes applied (adaptive title font, dropdown removed)
-Last activity: 2026-02-19 — Plan 03-03 complete (Docker prereq checks passed, human approved English song test, af1c726 post-plan fixes)
+Phase: 4 of 4 (Playlist Support)
+Plan: 1 of 3 in current phase — Plan 04-01 complete
+Status: Phase 4 in progress — backend pipeline for playlist detection and processing complete
+Last activity: 2026-02-20 — Plan 04-01 complete (YouTubeSource playlist methods, generate_combined_pdf, run_playlist_pipeline)
 
-Progress: [####################] 100% Phase 3 (3/3 plans)
+Progress: [#######--------------] 33% Phase 4 (1/3 plans)
 
 ## Performance Metrics
 
@@ -30,6 +30,7 @@ Progress: [####################] 100% Phase 3 (3/3 plans)
 | 01-pipeline-foundation | 4 | 13 min | 3 min |
 | 02-web-ui-and-progress | 5 | 21 min | 4 min |
 | 03-pdf-polish-and-language | 3 | 8 min | 3 min |
+| 04-playlist-support | 1 (of 3) | 2 min | 2 min |
 
 **Recent Trend:**
 - Last 5 plans: 3 min
@@ -79,6 +80,11 @@ Recent decisions affecting current work:
 - [Phase 03-pdf-polish-and-language Plan 03]: Title font scales adaptively (18→14→11pt) based on character count — long YouTube titles overflow at fixed 18pt
 - [Phase 03-pdf-polish-and-language Plan 03]: Language dropdown removed from UI — auto-detect sufficient for MVP; backend language threading intact for future use
 - [Phase 03-pdf-polish-and-language Plan 03]: Hindi songs are a known ggml-small limitation — not a pipeline bug; configurable model deferred to v2
+- [Phase 04-playlist-support Plan 01]: Playlist detection uses yt-dlp _type field, not URL string matching — more robust; yt-dlp resolves the actual resource type regardless of URL format
+- [Phase 04-playlist-support Plan 01]: get_playlist_entries materialises generator immediately with list() — yt-dlp entries is a generator exhausted after one pass; list() is mandatory
+- [Phase 04-playlist-support Plan 01]: Per-song TemporaryDirectory lifecycle — one per song, cleaned before next download, prevents disk exhaustion on large playlists
+- [Phase 04-playlist-support Plan 01]: Partial failure tolerance — single failed song emits warning and continues; only all-songs-failed raises RuntimeError
+- [Phase 04-playlist-support Plan 01]: Combined PDF default (one_per_song=False) — web server Plan 02 decides mode based on UI option
 
 ### Pending Todos
 
@@ -93,5 +99,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-20
-Stopped at: Completed 03-pdf-polish-and-language/03-03-PLAN.md (E2E verification: Docker prereq checks, human-approved English song test, post-plan fixes af1c726 — adaptive title font and dropdown removal)
+Stopped at: Completed 04-playlist-support/04-01-PLAN.md (playlist detection + entry listing on YouTubeSource, generate_combined_pdf, run_playlist_pipeline — commits 91e1ffb, 9409865, 4e8e64c)
 Resume file: None
