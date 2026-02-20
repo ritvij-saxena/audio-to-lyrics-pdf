@@ -35,6 +35,7 @@ FROM python:3.11-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     curl \
+    fonts-noto-core \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy whisper-cli binary from builder (binary was renamed in 2024; not ./main)
@@ -44,7 +45,7 @@ COPY --from=builder /build/build/bin/whisper-cli /usr/local/bin/whisper-cli
 COPY --from=builder /build/models/ggml-small.bin /models/ggml-small.bin
 
 # Install Python dependencies (no version pin on yt-dlp — it updates to fix YouTube breakage)
-RUN pip install --no-cache-dir yt-dlp fpdf2 "fastapi[standard]" sse-starlette
+RUN pip install --no-cache-dir yt-dlp fpdf2 "fastapi[standard]" sse-starlette uharfbuzz
 
 # Copy application source (created in Plan 02)
 COPY src/ /app/src/
