@@ -42,6 +42,17 @@
     }
     .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
     .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+    .form-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 14px;
+    }
+    .form-row label { font-size: .88rem; color: #555; }
+    .form-row select {
+      font-size: .88rem; color: #333; font-family: inherit;
+      border: 1.5px solid #d1d5db; border-radius: 6px; padding: 5px 8px;
+      background: #fff; cursor: pointer; outline: none;
+    }
+    .form-row select:focus { border-color: #2563eb; }
     .toggle-row {
       display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
     }
@@ -84,12 +95,20 @@
   <div class="card">
     <h1>Audio to Lyrics PDF</h1>
     <p class="subtitle">Paste a YouTube song or playlist link to generate a lyrics PDF</p>
-    <p class="lang-notice">Best results with English songs &mdash; whisper small model limitation</p>
+    <p class="lang-notice">Hindi songs: select Hindi to get romanized Hinglish output &mdash; change WHISPER_MODEL for better accuracy</p>
 
     <!-- State: IDLE / ERROR -->
     <div id="input-section">
       <div id="error-box" class="error hidden"></div>
       <input id="url-input" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
+      <div class="form-row">
+        <label for="lang-select">Language</label>
+        <select id="lang-select">
+          <option value="auto">Auto-detect</option>
+          <option value="en">English</option>
+          <option value="hi">Hindi (outputs Hinglish)</option>
+        </select>
+      </div>
       <div class="toggle-row">
         <input type="checkbox" id="one-per-song-cb">
         <label for="one-per-song-cb">One PDF per song (downloads as a zip file)</label>
@@ -135,6 +154,7 @@
     const onePerSongCb    = document.getElementById('one-per-song-cb');
     const playlistStatus  = document.getElementById('playlist-status');
     const zipDownloadLink = document.getElementById('zip-download-link');
+    const langSelect      = document.getElementById('lang-select');
 
     // Enable Start button only when input has a value
     urlInput.addEventListener('input', () => {
@@ -193,6 +213,7 @@
       urlInput.value = '';
       startBtn.disabled = true;
       onePerSongCb.checked = false;
+      langSelect.value = 'auto';
       playlistStatus.textContent = '';
       downloadLink.classList.remove('hidden');
       zipDownloadLink.classList.add('hidden');
@@ -212,7 +233,7 @@
         resp = await fetch('/process', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({url, language: 'auto', one_per_song: onePerSongCb.checked})
+          body: JSON.stringify({url, language: langSelect.value, one_per_song: onePerSongCb.checked})
         });
       } catch (_) {
         setState('error', 'Could not reach the server. Please check your connection.');
