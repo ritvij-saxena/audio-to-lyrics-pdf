@@ -5,6 +5,20 @@ from sources.youtube import YouTubeSource
 from transcribe import transcribe
 from pdf_gen import generate_pdf, generate_combined_pdf
 
+def romanize_hindi(text: str) -> str:
+    """Convert Devanagari Hindi text to IAST Latin romanization (Hinglish).
+
+    Only call this when language='hi'. Applying to non-Devanagari text (English,
+    Auto-detected Latin) may corrupt ASCII segments — never call for 'auto' or 'en'.
+
+    Uses indic-transliteration library: sanscript.DEVANAGARI → sanscript.IAST
+    IAST produces Unicode Latin Extended diacritics (ā, ī, ū, ṭ, etc.) which
+    fpdf2 + fonts-noto-core renders correctly.
+    """
+    from indic_transliteration import sanscript
+    return sanscript.transliterate(text, sanscript.DEVANAGARI, sanscript.IAST)
+
+
 SOURCES = [YouTubeSource()]
 OUTPUT_DIR = Path("/output")
 
@@ -42,6 +56,8 @@ def run_pipeline(url: str, progress_cb=None, language: str = "auto") -> Path:
         wav_path = source.download(url, tmp)
         notify("Transcribing...")
         text = transcribe(wav_path, language=language)
+        if language == "hi":
+            text = romanize_hindi(text)
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     pdf_filename = meta.title.replace(" ", "_") + ".pdf"
@@ -112,6 +128,8 @@ def run_playlist_pipeline(
                 wav_path = source.download(song_url, tmp)
                 notify(f"Song {idx}/{total}: Transcribing — {song_title}")
                 text = transcribe(wav_path, language=language)
+                if language == "hi":
+                    text = romanize_hindi(text)
 
             # Sanitise title for use in PDF metadata
             safe_title = "".join(
