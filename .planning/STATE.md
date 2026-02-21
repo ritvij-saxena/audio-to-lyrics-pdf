@@ -5,21 +5,21 @@
 See: .planning/PROJECT.md (updated 2026-02-18)
 
 **Core value:** Given a YouTube link, produce a formatted lyrics PDF — zero setup friction: git clone → docker compose up → done
-**Current focus:** Phase 4 — Playlist Support
+**Current focus:** Phase 5 — Model Config and Hinglish
 
 ## Current Position
 
-Phase: 4 of 4 (Playlist Support)
-Plan: 5 of 5 in current phase — Plan 04-05 complete (all plans done)
-Status: Phase 4 COMPLETE — launcher scripts (start.command macOS, start.bat Windows) delivered in 04-05
-Last activity: 2026-02-20 — Plan 04-04 complete (Docker E2E verification — human approved all four playlist scenarios: combined PDF, per-song zip, playlist progress UI, single-song regression)
+Phase: 5 of 5 (Model Config and Hinglish)
+Plan: 1 of 2 in current phase — Plan 05-01 complete
+Status: Phase 5 in progress — WHISPER_MODEL env var + named volume delivered in 05-01
+Last activity: 2026-02-21 — Plan 05-01 complete (whisper model moved to named Docker volume, selectable via WHISPER_MODEL env var without rebuild)
 
-Progress: [#####################] 100% Phase 4 (5/5 plans)
+Progress: [##########           ] 50% Phase 5 (1/2 plans)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 10
+- Total plans completed: 11
 - Average duration: 3 min
 - Total execution time: 0.3 hours
 
@@ -31,15 +31,17 @@ Progress: [#####################] 100% Phase 4 (5/5 plans)
 | 02-web-ui-and-progress | 5 | 21 min | 4 min |
 | 03-pdf-polish-and-language | 3 | 8 min | 3 min |
 | 04-playlist-support | 5 (of 5) | 6 min | 1 min |
+| 05-model-config-and-hinglish | 1 (of 2) | 2 min | 2 min |
 
 **Recent Trend:**
-- Last 5 plans: 3 min
+- Last 5 plans: 2 min
 - Trend: stable
 
 *Updated after each plan completion*
 | Phase 04-playlist-support P02 | 2 | 2 tasks | 1 files |
 | Phase 04-playlist-support P05 | 3 | 2 tasks | 2 files |
 | Phase 04-playlist-support P04 | 5 | 2 tasks | 0 files |
+| Phase 05-model-config-and-hinglish P01 | 2 | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -96,6 +98,11 @@ Recent decisions affecting current work:
 - [Phase 04-playlist-support]: start.command uses cd $(dirname $0) so macOS double-click from Finder works regardless of launch directory
 - [Phase 04-playlist-support]: start.bat uses cd /d %~dp0 for the same reason on Windows
 - [Phase 04-playlist-support]: WAIT_LOOP in start.bat has no timeout cap — compose up returns quickly once image is built so infinite loop is acceptable
+- [Phase 05-model-config-and-hinglish Plan 01]: Model downloaded to named Docker volume at container start (not baked into image) — enables model switching without Docker rebuild
+- [Phase 05-model-config-and-hinglish Plan 01]: Allowlist validation in entrypoint (small/medium/large-v3-turbo) — fail fast before uvicorn starts on invalid WHISPER_MODEL value
+- [Phase 05-model-config-and-hinglish Plan 01]: Single retry after 30s in entrypoint — handles HuggingFace rate limiting without human intervention
+- [Phase 05-model-config-and-hinglish Plan 01]: indic-transliteration added in this plan (not 05-02) — pip layer already invalidated by entrypoint addition, no extra cost
+- [Phase 05-model-config-and-hinglish Plan 01]: os.environ.get at module import time in transcribe.py — model name resolved once per process, not per transcription call
 
 ### Pending Todos
 
@@ -109,6 +116,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-20
-Stopped at: Completed 04-playlist-support/04-04-PLAN.md (Docker E2E verification — human approved combined PDF, per-song zip, playlist progress UI, single-song regression)
+Last session: 2026-02-21
+Stopped at: Completed 05-model-config-and-hinglish/05-01-PLAN.md (whisper model to named volume, WHISPER_MODEL env var, indic-transliteration installed)
 Resume file: None

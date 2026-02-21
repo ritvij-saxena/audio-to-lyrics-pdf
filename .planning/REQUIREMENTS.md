@@ -35,7 +35,7 @@
 
 ### Configuration
 
-- [ ] **CONF-01**: Whisper model size is configurable via environment variable (small / medium / large-v3-turbo); model is downloaded to a named Docker volume at first run — no rebuild required to switch models
+- [x] **CONF-01**: Whisper model size is configurable via environment variable (small / medium / large-v3-turbo); model is downloaded to a named Docker volume at first run — no rebuild required to switch models
 
 ### Language & Transliteration
 
