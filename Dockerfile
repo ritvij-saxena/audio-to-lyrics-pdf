@@ -1,5 +1,5 @@
 # ── BUILDER STAGE ──────────────────────────────────────────────────────────────
-# Compiles whisper.cpp with static linking and downloads the medium model.
+# Compiles whisper.cpp with static linking.
 # Using python:3.11-slim (Debian Bookworm) to avoid Alpine musl libc issues.
 FROM python:3.11-slim AS builder
 
@@ -22,10 +22,6 @@ RUN git clone https://github.com/ggml-org/whisper.cpp.git .
 RUN cmake -B build -DBUILD_SHARED_LIBS=0 \
     && cmake --build build -j --config Release
 
-# Download the ggml-small model with a single retry for HuggingFace rate limiting
-RUN bash models/download-ggml-model.sh small \
-    || (sleep 30 && bash models/download-ggml-model.sh small)
-
 
 # ── RUNTIME STAGE ──────────────────────────────────────────────────────────────
 # Clean python:3.11-slim image with only the compiled binary, model, and Python deps.
@@ -41,14 +37,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy whisper-cli binary from builder (binary was renamed in 2024; not ./main)
 COPY --from=builder /build/build/bin/whisper-cli /usr/local/bin/whisper-cli
 
-# Copy the baked-in model
-COPY --from=builder /build/models/ggml-small.bin /models/ggml-small.bin
-
 # Install Python dependencies (no version pin on yt-dlp — it updates to fix YouTube breakage)
-RUN pip install --no-cache-dir yt-dlp fpdf2 "fastapi[standard]" sse-starlette uharfbuzz
+RUN pip install --no-cache-dir yt-dlp fpdf2 "fastapi[standard]" sse-starlette uharfbuzz indic-transliteration
 
 # Copy application source (created in Plan 02)
 COPY src/ /app/src/
+
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
 WORKDIR /app
 
@@ -60,4 +56,5 @@ ENV PYTHONPATH=/app/src
 
 EXPOSE 8000
 
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["uvicorn", "src.web_server:app", "--host", "0.0.0.0", "--port", "8000"]
