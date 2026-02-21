@@ -2,7 +2,7 @@
 
 ## Overview
 
-Four phases from Docker foundation to playlist-capable lyrics tool. Phase 1 proves the download-transcribe-PDF pipeline runs reliably in Docker. Phase 2 wraps it in a browser-accessible UI with real-time progress feedback. Phase 3 makes the PDF output worth printing. Phase 4 extends the proven single-song pipeline to handle playlists.
+Five phases from Docker foundation to multilingual lyrics tool. Phase 1 proves the download-transcribe-PDF pipeline runs reliably in Docker. Phase 2 wraps it in a browser-accessible UI with real-time progress feedback. Phase 3 makes the PDF output worth printing. Phase 4 extends the proven single-song pipeline to handle playlists. Phase 5 adds configurable Whisper model sizes and Hinglish romanization for Hindi songs.
 
 ## Phases
 
@@ -16,6 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Web UI and Progress** - Browser-accessible interface with real-time processing feedback and PDF download
 - [x] **Phase 3: PDF Polish and Language** - Print-ready PDF output with clean formatting and language override support
 - [x] **Phase 4: Playlist Support** - Batch processing of YouTube playlists with combined or per-song PDF output (completed 2026-02-20)
+- [ ] **Phase 5: Model Config and Hinglish** - Configurable Whisper model via env var + volume, language selector restored, Hinglish romanization for Hindi songs
 
 ## Phase Details
 
@@ -80,16 +81,40 @@ Plans:
   2. The combined PDF has clear section dividers between songs so individual tracks are easy to find
   3. User can toggle one-PDF-per-song mode in the web UI and download individual PDFs instead of a combined one
   4. The UI clearly communicates that playlist processing takes longer than a single song — users are not left waiting with no feedback
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+- [x] 04-01-PLAN.md — Playlist pipeline backend: YouTubeSource playlist detection + generate_combined_pdf + run_playlist_pipeline
+- [x] 04-02-PLAN.md — Web server routing: playlist/single dispatch, /download-zip, SSE keepalive
+- [x] 04-03-PLAN.md — Frontend UI: English notice, one-per-song checkbox, flexible SSE progress, zip download
+- [x] 04-05-PLAN.md — Launcher scripts: start.command (macOS) + start.bat (Windows)
+- [x] 04-04-PLAN.md — End-to-end verification: rebuild image and human-confirm all playlist + regression flows
+
+### Phase 5: Model Config and Hinglish
+**Goal**: Users can select a larger Whisper model for better accuracy (especially for non-English songs) and get Hindi lyrics in readable Hinglish (romanized Latin script) rather than Devanagari
+**Depends on**: Phase 4
+**Requirements**: CONF-01, LANG-01, LANG-02
+**Success Criteria** (what must be TRUE):
+  1. User sets WHISPER_MODEL=large-v3-turbo in docker-compose.yml and gets that model used — no Docker rebuild required
+  2. The model is downloaded once to a named Docker volume; subsequent starts reuse it instantly
+  3. A language selector is available in the web UI with at minimum Auto, English, and Hindi options
+  4. When Hindi is selected, the output PDF contains romanized Hinglish text (e.g. "pyaar", "dil") — not Devanagari
+**Plans**: 3 plans
+
+Plans:
+- [ ] 05-01-PLAN.md — Docker infrastructure: entrypoint.sh model download + Dockerfile ENTRYPOINT + docker-compose.yml named volume + transcribe.py env var
+- [ ] 05-02-PLAN.md — Language + Hinglish: language dropdown restored in index.html + romanize_hindi() in pipeline.py
+- [ ] 05-03-PLAN.md — End-to-end verification: rebuild image and human-confirm model volume, language dropdown, Hinglish PDF
 
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Pipeline Foundation | 4/4 | Complete | 2026-02-19 |
 | 2. Web UI and Progress | 5/5 | Complete | 2026-02-19 |
 | 3. PDF Polish and Language | 3/3 | Complete | 2026-02-19 |
-| 4. Playlist Support | 5/5 | Complete   | 2026-02-20 |
+| 4. Playlist Support | 5/5 | Complete | 2026-02-20 |
+| 5. Model Config and Hinglish | 0/3 | Not started | - |
