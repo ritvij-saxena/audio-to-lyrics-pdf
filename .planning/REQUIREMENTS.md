@@ -39,8 +39,8 @@
 
 ### Language & Transliteration
 
-- [ ] **LANG-01**: Language selector is available in the web UI with at minimum Auto, English, and Hindi options — user can force transcription language per song
-- [ ] **LANG-02**: When Hindi is selected, output is romanized (Hinglish) Latin script rather than Devanagari — implemented via indic-transliteration post-processing
+- [x] **LANG-01**: Language selector is available in the web UI with at minimum Auto, English, and Hindi options — user can force transcription language per song
+- [x] **LANG-02**: When Hindi is selected, output is romanized (Hinglish) Latin script rather than Devanagari — implemented via indic-transliteration post-processing
 
 ## v2 Requirements
 

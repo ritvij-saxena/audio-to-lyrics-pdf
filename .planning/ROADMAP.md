@@ -117,4 +117,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Web UI and Progress | 5/5 | Complete | 2026-02-19 |
 | 3. PDF Polish and Language | 3/3 | Complete | 2026-02-19 |
 | 4. Playlist Support | 5/5 | Complete | 2026-02-20 |
-| 5. Model Config and Hinglish | 1/3 | In Progress|  |
+| 5. Model Config and Hinglish | 2/3 | In Progress|  |

@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-18)
 ## Current Position
 
 Phase: 5 of 5 (Model Config and Hinglish)
-Plan: 1 of 2 in current phase — Plan 05-01 complete
-Status: Phase 5 in progress — WHISPER_MODEL env var + named volume delivered in 05-01
-Last activity: 2026-02-21 — Plan 05-01 complete (whisper model moved to named Docker volume, selectable via WHISPER_MODEL env var without rebuild)
+Plan: 2 of 2 in current phase — Plan 05-02 complete
+Status: Phase 5 complete — language dropdown + Hinglish romanization delivered in 05-02
+Last activity: 2026-02-21 — Plan 05-02 complete (language selector restored in UI, romanize_hindi() added to pipeline with hi-language guard)
 
-Progress: [##########           ] 50% Phase 5 (1/2 plans)
+Progress: [#####################] 100% Phase 5 (2/2 plans)
 
 ## Performance Metrics
 
@@ -31,7 +31,7 @@ Progress: [##########           ] 50% Phase 5 (1/2 plans)
 | 02-web-ui-and-progress | 5 | 21 min | 4 min |
 | 03-pdf-polish-and-language | 3 | 8 min | 3 min |
 | 04-playlist-support | 5 (of 5) | 6 min | 1 min |
-| 05-model-config-and-hinglish | 1 (of 2) | 2 min | 2 min |
+| 05-model-config-and-hinglish | 2 (of 2) | 4 min | 2 min |
 
 **Recent Trend:**
 - Last 5 plans: 2 min
@@ -42,6 +42,7 @@ Progress: [##########           ] 50% Phase 5 (1/2 plans)
 | Phase 04-playlist-support P05 | 3 | 2 tasks | 2 files |
 | Phase 04-playlist-support P04 | 5 | 2 tasks | 0 files |
 | Phase 05-model-config-and-hinglish P01 | 2 | 3 tasks | 4 files |
+| Phase 05-model-config-and-hinglish P02 | 2 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -103,6 +104,9 @@ Recent decisions affecting current work:
 - [Phase 05-model-config-and-hinglish Plan 01]: Single retry after 30s in entrypoint — handles HuggingFace rate limiting without human intervention
 - [Phase 05-model-config-and-hinglish Plan 01]: indic-transliteration added in this plan (not 05-02) — pip layer already invalidated by entrypoint addition, no extra cost
 - [Phase 05-model-config-and-hinglish Plan 01]: os.environ.get at module import time in transcribe.py — model name resolved once per process, not per transcription call
+- [Phase 05-model-config-and-hinglish Plan 02]: Language dropdown uses fixed <select> with three options — no free-text eliminates invalid ISO code risk; no server-side validation needed
+- [Phase 05-model-config-and-hinglish Plan 02]: romanize_hindi() lazy-imports indic_transliteration inside function body — avoids import-time failure if package missing during local dev
+- [Phase 05-model-config-and-hinglish Plan 02]: Romanization guard applied immediately after transcribe() return in both run_pipeline and run_playlist_pipeline — ensures all code paths covered
 
 ### Pending Todos
 
@@ -117,5 +121,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 05-model-config-and-hinglish/05-01-PLAN.md (whisper model to named volume, WHISPER_MODEL env var, indic-transliteration installed)
+Stopped at: Completed 05-model-config-and-hinglish/05-02-PLAN.md (language dropdown restored in UI, romanize_hindi() added to pipeline with hi-language guard — Phase 5 complete)
 Resume file: None
