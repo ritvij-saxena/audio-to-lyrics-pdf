@@ -1,8 +1,10 @@
+import os
 import subprocess
 from pathlib import Path
 
 WHISPER_BIN = "whisper-cli"
-WHISPER_MODEL = "/models/ggml-small.bin"
+MODEL_NAME = os.environ.get("WHISPER_MODEL", "small")
+WHISPER_MODEL = f"/models/ggml-{MODEL_NAME}.bin"
 
 
 def transcribe(wav_path: Path, language: str = "auto") -> str:

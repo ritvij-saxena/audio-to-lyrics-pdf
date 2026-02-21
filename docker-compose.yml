@@ -4,5 +4,11 @@ services:
     image: audio-to-lyrics-pdf
     ports:
       - "8000:8000"
+    environment:
+      - WHISPER_MODEL=${WHISPER_MODEL:-small}
     volumes:
       - ${HOME}/Downloads:/output
+      - whisper-models:/models
+
+volumes:
+  whisper-models:
