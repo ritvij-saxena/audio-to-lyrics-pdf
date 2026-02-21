@@ -31,6 +31,17 @@
 - [x] **SETUP-02**: CLAUDE.md provides complete, step-by-step setup instructions sufficient for an AI agent (Claude) to set up the project from scratch
 - [x] **ARCH-01**: Audio source input is abstracted via a plugin architecture — YouTube is implemented as one source plugin; the interface supports adding local audio files and other platforms later
 
+## v1.1 Requirements (Phase 5)
+
+### Configuration
+
+- [ ] **CONF-01**: Whisper model size is configurable via environment variable (small / medium / large-v3-turbo); model is downloaded to a named Docker volume at first run — no rebuild required to switch models
+
+### Language & Transliteration
+
+- [ ] **LANG-01**: Language selector is available in the web UI with at minimum Auto, English, and Hindi options — user can force transcription language per song
+- [ ] **LANG-02**: When Hindi is selected, output is romanized (Hinglish) Latin script rather than Devanagari — implemented via indic-transliteration post-processing
+
 ## v2 Requirements
 
 ### Access
@@ -42,10 +53,6 @@
 
 - **PDF-05**: Album art / YouTube thumbnail embedded on cover or song section header
 - **PDF-06**: Unicode / multi-language font support for non-Latin scripts (Arabic, Chinese, Japanese, etc.)
-
-### Configuration
-
-- **CONF-01**: Whisper model size is configurable via environment variable (tiny / base / small / medium / large); medium is default
 
 ## Out of Scope
 
@@ -79,10 +86,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SETUP-01 | Phase 1 | Complete |
 | SETUP-02 | Phase 1 | Complete |
 | ARCH-01 | Phase 1 | Complete |
+| CONF-01 | Phase 5 | Planned |
+| LANG-01 | Phase 5 | Planned |
+| LANG-02 | Phase 5 | Planned |
 
 **Coverage:**
-- v1 requirements: 14 total
-- Mapped to phases: 14
+- v1 requirements: 14 total, mapped: 14
+- v1.1 requirements: 3 total, mapped: 3
 - Unmapped: 0
 
 ---
