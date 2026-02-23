@@ -38,10 +38,11 @@ def fetch_lyrics(title: str, artist: str = "") -> str | None:
             return result
 
     # 2. syncedlyrics (no account needed)
+    # Lrclib excluded: SSL timeouts inside Docker add 10s+ per failed query.
     try:
         import syncedlyrics
         for query in _build_queries(title, artist):
-            lrc = syncedlyrics.search(query, providers=["Musixmatch", "Lrclib", "Genius"])
+            lrc = syncedlyrics.search(query, providers=["Musixmatch", "Genius"])
             if lrc:
                 text = _process_lyrics(lrc)
                 if text:
@@ -96,9 +97,12 @@ def _build_queries(title: str, artist: str) -> list[str]:
       2. artist + first 4 words of cleaned title  (movie/cast names stripped)
       3. first 4 words of cleaned title alone  (in case artist is a channel name)
     """
-    # Step 1: strip YouTube noise phrases
-    cleaned = _YOUTUBE_NOISE.sub("", title)
-    # Step 2: collapse extra whitespace left by removals
+    # Step 1: treat | as a word separator (YouTube playlist titles use it as a
+    # delimiter: "Song Name | Movie | Actor1 | Actor2"). Replace before noise strip.
+    cleaned = title.replace("|", " ")
+    # Step 2: strip YouTube noise phrases
+    cleaned = _YOUTUBE_NOISE.sub("", cleaned)
+    # Step 3: collapse extra whitespace left by removals
     cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
 
     # First 4 words of the cleaned title — usually the actual song name
