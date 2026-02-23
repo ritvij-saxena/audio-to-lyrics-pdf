@@ -109,12 +109,18 @@ def _build_queries(title: str, artist: str) -> list[str]:
     words = cleaned.split()
     short = " ".join(words[:4]) if len(words) > 4 else cleaned
 
+    # If title has " - " (e.g. "Zinda - Bhaag Milkha Bhaag ..."), the segment
+    # before the dash is the song name alone — useful as a minimal fallback query.
+    core = cleaned.split(" - ")[0].strip() if " - " in cleaned else ""
+
     candidates = []
     if artist:
         candidates.append(f"{artist} {cleaned}")   # artist + cleaned full title
         candidates.append(f"{artist} {short}")      # artist + short title
     candidates.append(cleaned)                      # cleaned full title alone
     candidates.append(short)                        # short title alone
+    if core and core != short:
+        candidates.append(core)                     # bare song name (e.g. "Zinda")
 
     # Deduplicate while preserving order
     seen: set[str] = set()
