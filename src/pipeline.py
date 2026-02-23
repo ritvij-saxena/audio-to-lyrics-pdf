@@ -1,22 +1,25 @@
 import tempfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+import re
+
 from sources.youtube import YouTubeSource
-from transcribe import transcribe
+from transcribe import transcribe, _romanize_devanagari
+from lyrics_fetcher import fetch_lyrics
 from pdf_gen import generate_pdf, generate_combined_pdf
 
-def romanize_hindi(text: str) -> str:
-    """Convert Devanagari Hindi text to IAST Latin romanization (Hinglish).
 
-    Only call this when language='hi'. Applying to non-Devanagari text (English,
-    Auto-detected Latin) may corrupt ASCII segments — never call for 'auto' or 'en'.
+def _auto_romanize(text: str) -> str:
+    """Romanize text that contains Devanagari script, regardless of source.
 
-    Uses indic-transliteration library: sanscript.DEVANAGARI → sanscript.IAST
-    IAST produces Unicode Latin Extended diacritics (ā, ī, ū, ṭ, etc.) which
-    fpdf2 + fonts-noto-core renders correctly.
+    Applied to both API-fetched lyrics and Whisper transcription output so that
+    Hindi text from any source is converted to Hinglish. If no Devanagari is
+    detected the text is returned unchanged (safe for English/Hinglish inputs).
     """
-    from indic_transliteration import sanscript
-    return sanscript.transliterate(text, sanscript.DEVANAGARI, sanscript.IAST)
+    if re.search(r"[\u0900-\u097F]", text):
+        return _romanize_devanagari(text)
+    return text
 
 
 SOURCES = [YouTubeSource()]
@@ -48,16 +51,15 @@ def run_pipeline(url: str, progress_cb=None, language: str = "auto") -> Path:
     if source is None:
         raise ValueError(f"No source plugin found for URL: {url}")
 
-    meta = source.get_metadata(url)
-
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp = Path(tmp_dir)
         notify("Downloading audio...")
-        wav_path = source.download(url, tmp)
+        # download_with_metadata does one yt-dlp call for both audio + title/artist
+        wav_path, meta = source.download_with_metadata(url, tmp)
         notify("Transcribing...")
-        text = transcribe(wav_path, language=language)
-        if language == "hi":
-            text = romanize_hindi(text)
+        text = _auto_romanize(
+            fetch_lyrics(meta.title, meta.artist) or transcribe(wav_path, language=language)
+        )
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     pdf_filename = meta.title.replace(" ", "_") + ".pdf"
@@ -111,43 +113,57 @@ def run_playlist_pipeline(
         _info = _ydl.extract_info(url, download=False)
     playlist_title_raw = _info.get("title", "Playlist") or "Playlist"
     playlist_title = "".join(
-        c for c in playlist_title_raw if c.isalnum() or c in " -_"
+        c for c in playlist_title_raw if c.isascii() and (c.isalnum() or c in " -_")
     ).strip() or "Playlist"
 
-    results: list[tuple] = []   # list of (TrackMetadata, str) tuples
-    errors: list[tuple] = []    # list of (song_title, exc) tuples
-
-    for idx, entry in enumerate(entries, start=1):
+    def _process_song(idx: int, entry: dict) -> tuple:
+        """Download and transcribe one song. Returns (idx, meta, text)."""
+        from sources.base import TrackMetadata
         song_url = entry.get("url") or entry.get("webpage_url", "")
         song_title = entry.get("title") or f"Track {idx}"
+        artist_raw = entry.get("uploader", "") or entry.get("channel", "") or ""
         notify(f"Song {idx}/{total}: Downloading — {song_title}")
-
-        try:
-            with tempfile.TemporaryDirectory() as tmp_dir:
-                tmp = Path(tmp_dir)
-                wav_path = source.download(song_url, tmp)
-                notify(f"Song {idx}/{total}: Transcribing — {song_title}")
-                text = transcribe(wav_path, language=language)
-                if language == "hi":
-                    text = romanize_hindi(text)
-
-            # Sanitise title for use in PDF metadata
-            safe_title = "".join(
-                c for c in song_title if c.isalnum() or c in " -_"
-            ).strip() or f"Track_{idx}"
-            from sources.base import TrackMetadata
-            meta = TrackMetadata(
-                title=safe_title,
-                artist=entry.get("uploader", "") or entry.get("channel", "") or "",
-                duration_sec=int(entry.get("duration", 0) or 0),
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            wav_path = source.download(song_url, Path(tmp_dir))
+            notify(f"Song {idx}/{total}: Transcribing — {song_title}")
+            text = _auto_romanize(
+                fetch_lyrics(song_title, artist_raw)
+                or transcribe(wav_path, language=language)
             )
-            results.append((meta, text))
-            notify(f"Song {idx}/{total}: Done — {song_title}")
+        safe_title = "".join(
+            c for c in song_title if c.isascii() and (c.isalnum() or c in " -_")
+        ).strip() or f"Track_{idx}"
+        safe_artist = "".join(
+            c for c in artist_raw if c.isascii() and (c.isalnum() or c in " -_")
+        ).strip()
+        meta = TrackMetadata(
+            title=safe_title,
+            artist=safe_artist,
+            duration_sec=int(entry.get("duration", 0) or 0),
+        )
+        notify(f"Song {idx}/{total}: Done — {song_title}")
+        return idx, meta, text
 
-        except Exception as exc:
-            errors.append((song_title, exc))
-            notify(f"Skipped ({idx}/{total}): {song_title} — {type(exc).__name__}")
-            # Continue to next song — partial failure is acceptable
+    results_by_idx: dict[int, tuple] = {}
+    errors: list[tuple] = []
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futures = {
+            pool.submit(_process_song, idx, entry): (idx, entry)
+            for idx, entry in enumerate(entries, start=1)
+        }
+        for fut in as_completed(futures):
+            idx, entry = futures[fut]
+            song_title = entry.get("title") or f"Track {idx}"
+            try:
+                _, meta, text = fut.result()
+                results_by_idx[idx] = (meta, text)
+            except Exception as exc:
+                errors.append((song_title, exc))
+                notify(f"Skipped ({idx}/{total}): {song_title} — {type(exc).__name__}")
+
+    # Restore playlist order before generating PDF
+    results = [results_by_idx[i] for i in sorted(results_by_idx)]
 
     if not results:
         raise RuntimeError(

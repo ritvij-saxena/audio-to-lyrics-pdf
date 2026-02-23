@@ -20,9 +20,7 @@
     }
     h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; margin-bottom: 6px; color: #111; }
     .subtitle { color: #666; font-size: .95rem; margin-bottom: 10px; line-height: 1.4; }
-    .lang-notice {
-      font-size: .8rem; color: #9ca3af; margin-bottom: 20px; line-height: 1.4;
-    }
+
     .error {
       background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px;
       color: #dc2626; font-size: .88rem; line-height: 1.5;
@@ -95,18 +93,18 @@
   <div class="card">
     <h1>Audio to Lyrics PDF</h1>
     <p class="subtitle">Paste a YouTube song or playlist link to generate a lyrics PDF</p>
-    <p class="lang-notice">Hindi songs: select Hindi to get romanized Hinglish output &mdash; change WHISPER_MODEL for better accuracy</p>
+
 
     <!-- State: IDLE / ERROR -->
     <div id="input-section">
       <div id="error-box" class="error hidden"></div>
       <input id="url-input" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
       <div class="form-row">
-        <label for="lang-select">Language</label>
+        <label for="lang-select" title="Hint for audio transcription only. Hindi script is always auto-converted to Hinglish.">Language hint</label>
         <select id="lang-select">
-          <option value="auto">Auto-detect</option>
+          <option value="auto">Auto-detect (recommended)</option>
           <option value="en">English</option>
-          <option value="hi">Hindi (outputs Hinglish)</option>
+          <option value="hi">Hindi</option>
         </select>
       </div>
       <div class="toggle-row">
@@ -123,7 +121,7 @@
         <li data-step="1"><div class="spinner"></div><span class="step-icon"></span>Transcribing...</li>
         <li data-step="2"><div class="spinner"></div><span class="step-icon"></span>Generating PDF...</li>
       </ul>
-      <p class="time-hint">Single songs: 1&ndash;3 min &bull; Playlists: may take longer</p>
+      <p class="time-hint">Single songs: 3&ndash;8 min &bull; Playlists: may take longer</p>
       <p id="playlist-status" class="playlist-status"></p>
     </div>
 
@@ -132,7 +130,7 @@
       <p class="done-msg">Your lyrics PDF is ready.</p>
       <p id="done-filename" class="filename"></p>
       <a id="download-link" class="btn-primary" href="#">Download PDF</a><br>
-      <a id="zip-download-link" class="btn-primary hidden" href="/download-zip" download="playlist_lyrics.zip">Download ZIP</a><br>
+      <a id="zip-download-link" class="btn-primary hidden" href="#" download="playlist_lyrics.zip">Download ZIP</a><br>
       <button id="another-btn" class="btn-secondary">Process another song</button>
     </div>
   </div>
@@ -249,9 +247,17 @@
         return;
       }
 
-      // Open SSE stream
-      const streamUrl = devMode ? '/stream?dev=1' : '/stream';
+      // Read job_id from /process response
+      const { job_id } = await resp.json();
+
+      // Open SSE stream — job_id is required by the /stream endpoint
+      const streamUrl = devMode
+        ? `/stream?job_id=${job_id}&dev=1`
+        : `/stream?job_id=${job_id}`;
       const evtSource = new EventSource(streamUrl);
+
+      // Pre-set the zip download href so /download-zip?job_id= is ready
+      zipDownloadLink.href = `/download-zip?job_id=${job_id}`;
 
       const STEPS = ['Downloading audio...', 'Transcribing...', 'Generating PDF...'];
 
