@@ -15,6 +15,17 @@ class _LyricsPDF(FPDF):
         self.cell(0, 10, f"Page {self.page_no()}/{{nb}}", align="C")
 
 
+def _reset_x(pdf: FPDF) -> None:
+    """Reset x to left margin after multi_cell.
+
+    fpdf2 leaves x at the end of the last rendered line, which can be at the
+    right margin for text that fills a line exactly. Subsequent multi_cell(0, ...)
+    calls compute effective_width = page_width - right_margin - x, which becomes
+    zero or negative — causing FPDFException: Not enough horizontal space.
+    """
+    pdf.set_x(pdf.l_margin)
+
+
 def generate_pdf(text: str, meta: TrackMetadata, output_path: Path) -> None:
     """Generate a print-ready lyrics PDF with Unicode font, margins, and page numbers."""
     pdf = _LyricsPDF()
@@ -32,11 +43,13 @@ def generate_pdf(text: str, meta: TrackMetadata, output_path: Path) -> None:
     title_size = 18 if len(title) <= 50 else 14 if len(title) <= 80 else 11
     pdf.set_font("NotoSans", "B", title_size)
     pdf.multi_cell(0, title_size * 0.8, title, align="C")
+    _reset_x(pdf)
 
     # Artist — centered, regular, 11pt (omitted if empty string)
     if meta.artist:
         pdf.set_font("NotoSans", "", 11)
         pdf.multi_cell(0, 9, meta.artist, align="C")
+        _reset_x(pdf)
 
     pdf.ln(8)
 
@@ -89,11 +102,13 @@ def generate_combined_pdf(
         title_size = 18 if len(title) <= 50 else 14 if len(title) <= 80 else 11
         pdf.set_font("NotoSans", "B", title_size)
         pdf.multi_cell(0, title_size * 0.8, title, align="C")
+        _reset_x(pdf)
 
         # Artist (omit if empty)
         if meta.artist:
             pdf.set_font("NotoSans", "", 11)
             pdf.multi_cell(0, 9, meta.artist, align="C")
+            _reset_x(pdf)
 
         pdf.ln(8)
 

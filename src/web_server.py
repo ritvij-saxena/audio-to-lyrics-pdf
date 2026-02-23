@@ -1,124 +1,46 @@
-import asyncio
-import subprocess
+import json
+import logging
+import os
+import uuid
+from contextlib import asynccontextmanager
 from io import BytesIO
-import zipfile
 from pathlib import Path
-from typing import Optional
+from typing import AsyncIterator
+import zipfile
 
+import redis.asyncio as aioredis
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
-import yt_dlp.utils
 
-from pipeline import run_pipeline, run_playlist_pipeline
+logging.basicConfig(level=logging.INFO)
+logging.getLogger("fontTools").setLevel(logging.WARNING)
 
 OUTPUT_DIR = Path("/output")
-app = FastAPI()
+REDIS_URL   = os.environ.get("REDIS_URL", "redis://redis:6379")
 
-# ---------------------------------------------------------------------------
-# Job state — module-level globals serialized by job_lock
-# ---------------------------------------------------------------------------
-job_lock = asyncio.Lock()
-job_queue: Optional[asyncio.Queue] = None
-job_pdf_path: Optional[Path] = None
-job_pdf_paths: list = []   # populated for playlist jobs; empty for single-song jobs
-job_error_user: Optional[str] = None
-job_error_detail: Optional[str] = None
+_redis: aioredis.Redis | None = None
 
 
-# ---------------------------------------------------------------------------
-# Error mapping
-# ---------------------------------------------------------------------------
-def _map_error(exc: Exception, dev_mode: bool) -> str:
-    if isinstance(exc, ValueError) and "No source plugin" in str(exc):
-        user_msg = "That doesn't look like a YouTube URL. Please paste a song link."
-    elif isinstance(exc, yt_dlp.utils.DownloadError):
-        user_msg = "Couldn't download that video. Is the URL correct and the video public?"
-    elif isinstance(exc, subprocess.CalledProcessError):
-        user_msg = "Audio processing failed. Please try again."
-    else:
-        user_msg = "Something went wrong. Please try again."
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    global _redis
+    _redis = aioredis.from_url(REDIS_URL, decode_responses=True)
+    yield
+    await _redis.aclose()
 
-    if dev_mode:
-        return f"{user_msg}\n\nTechnical detail: {type(exc).__name__}: {exc}"
-    return user_msg
+
+app = FastAPI(lifespan=lifespan)
 
 
 # ---------------------------------------------------------------------------
-# Keepalive — emit SSE comment pings to prevent proxy/browser timeout
-# ---------------------------------------------------------------------------
-async def _keepalive() -> None:
-    """Emit SSE comment pings every 15 s to prevent proxy/browser SSE timeout."""
-    try:
-        while True:
-            await asyncio.sleep(15)
-            if job_queue is not None:
-                job_queue.put_nowait({"event": "ping", "data": ""})
-    except asyncio.CancelledError:
-        pass
-
-
-# ---------------------------------------------------------------------------
-# Background job runner
-# ---------------------------------------------------------------------------
-async def _run_job(url: str, language: str = "auto", one_per_song: bool = False) -> None:
-    """Run the pipeline in a thread pool and push progress events to job_queue."""
-    global job_pdf_path, job_pdf_paths, job_error_user, job_error_detail
-
-    loop = asyncio.get_event_loop()
-
-    def progress_cb(msg: str) -> None:
-        loop.call_soon_threadsafe(job_queue.put_nowait, {"event": "progress", "data": msg})
-
-    # Keepalive: emit SSE comment ping every 15 s to prevent proxy timeout
-    keepalive_task = asyncio.ensure_future(_keepalive())
-
-    try:
-        from sources.youtube import YouTubeSource
-        _src = YouTubeSource()
-        is_pl = await loop.run_in_executor(None, lambda: _src.is_playlist(url))
-
-        if is_pl:
-            paths = await loop.run_in_executor(
-                None,
-                lambda: run_playlist_pipeline(url, progress_cb, language=language, one_per_song=one_per_song)
-            )
-            job_pdf_paths = paths
-            if one_per_song:
-                # Signal zip download
-                import json
-                job_queue.put_nowait({"event": "done", "data": json.dumps({
-                    "type": "playlist_zip",
-                    "count": len(paths),
-                })})
-            else:
-                # Single combined PDF
-                combined = paths[0]
-                job_pdf_path = combined
-                job_queue.put_nowait({"event": "done", "data": combined.name})
-        else:
-            pdf_path = await loop.run_in_executor(None, lambda: run_pipeline(url, progress_cb, language=language))
-            job_pdf_path = pdf_path
-            job_queue.put_nowait({"event": "done", "data": Path(pdf_path).name})
-
-    except Exception as exc:
-        job_error_user = _map_error(exc, dev_mode=False)
-        job_error_detail = _map_error(exc, dev_mode=True)
-        job_queue.put_nowait({"event": "error", "data": None})
-    finally:
-        keepalive_task.cancel()
-        job_queue.put_nowait(None)
-        job_lock.release()
-
-
-# ---------------------------------------------------------------------------
-# Request body model
+# Request model
 # ---------------------------------------------------------------------------
 class ProcessRequest(BaseModel):
     url: str
-    language: str = "auto"   # ISO 639-1 code or "auto"; validated by fixed UI dropdown
+    language: str = "auto"
     one_per_song: bool = False
 
 
@@ -127,88 +49,93 @@ class ProcessRequest(BaseModel):
 # ---------------------------------------------------------------------------
 @app.post("/process")
 async def process(body: ProcessRequest) -> JSONResponse:
-    """Accept a YouTube URL and start the pipeline asynchronously.
+    """Enqueue a job and return its ID immediately.
 
-    Returns 409 if a job is already running, 200 with {"status": "started"} otherwise.
+    The client uses the job_id to open the SSE stream and later to download
+    the result.  Multiple jobs can be in-flight simultaneously.
     """
-    global job_queue, job_pdf_path, job_pdf_paths, job_error_user, job_error_detail
-
-    if job_lock.locked():
-        return JSONResponse(status_code=409, content={"error": "A job is already running."})
-
-    await job_lock.acquire()
-
-    # Reset job state for the new run
-    job_queue = asyncio.Queue()
-    job_pdf_path = None
-    job_pdf_paths = []
-    job_error_user = None
-    job_error_detail = None
-
-    asyncio.create_task(_run_job(body.url, body.language, body.one_per_song))
-
-    return JSONResponse(content={"status": "started"})
+    job_id = str(uuid.uuid4())
+    await _redis.lpush("jobs", json.dumps({
+        "job_id":      job_id,
+        "url":         body.url,
+        "language":    body.language,
+        "one_per_song": body.one_per_song,
+    }))
+    logging.info("Enqueued job %s for %s", job_id, body.url)
+    return JSONResponse(content={"job_id": job_id})
 
 
 @app.get("/stream")
-async def stream(request: Request, dev: int = 0) -> EventSourceResponse:
-    """SSE endpoint that streams pipeline progress events to the client.
+async def stream(request: Request, job_id: str, dev: int = 0) -> EventSourceResponse:
+    """SSE endpoint: streams pipeline progress for a specific job.
 
-    Query param ?dev=1 exposes technical error detail in error events.
+    Subscribes to Redis pub/sub for the job channel.  If the job already
+    finished before the client connected, the cached result is replayed
+    immediately (prevents missed events on slow connections).
+
+    Query param ?dev=1 exposes technical error detail.
     """
-    if job_queue is None:
-        async def no_job_generator():
-            yield {"event": "error", "data": "No job is running."}
-        return EventSourceResponse(no_job_generator())
-
     async def event_generator():
-        while True:
-            item = await job_queue.get()
-            if item is None:
-                # Sentinel received — stream is done
-                break
-            if item["event"] == "error" and item["data"] is None:
-                # Substitute the appropriate error message based on dev param
-                data = job_error_detail if dev else job_error_user
-                yield {"event": "error", "data": data}
-            else:
-                yield {"event": item["event"], "data": item["data"]}
+        # Subscribe BEFORE checking the cache so we cannot miss a concurrent finish.
+        pubsub = _redis.pubsub()
+        await pubsub.subscribe(f"job:{job_id}")
+        try:
+            # Replay cached result if job finished before we subscribed.
+            cached = await _redis.get(f"job:{job_id}:result")
+            if cached:
+                event = json.loads(cached)
+                data = event.get("detail", event["data"]) if (dev and event["event"] == "error") else event["data"]
+                yield {"event": event["event"], "data": data}
+                return
 
-    return EventSourceResponse(event_generator())
+            # Stream live events.
+            async for message in pubsub.listen():
+                if await request.is_disconnected():
+                    break
+                if message["type"] != "message":
+                    continue
+                event = json.loads(message["data"])
+                data = event.get("detail", event["data"]) if (dev and event["event"] == "error") else event["data"]
+                yield {"event": event["event"], "data": data}
+                if event["event"] in ("done", "error"):
+                    break
+        finally:
+            await pubsub.unsubscribe(f"job:{job_id}")
+            await pubsub.aclose()
+
+    # ping=15 sends SSE comment lines every 15 s to prevent proxy/browser timeout
+    return EventSourceResponse(event_generator(), ping=15)
 
 
 @app.get("/download/{filename}")
 async def download(filename: str) -> FileResponse:
-    """Serve the generated PDF as a file download.
-
-    Path traversal is prevented by extracting only the basename via Path.name.
-    Returns 404 if the file does not exist.
-    """
-    safe_name = Path(filename).name  # strips any path components — guards against traversal
-    pdf_path = OUTPUT_DIR / safe_name
-
+    """Serve a generated PDF.  Path traversal is prevented via Path.name."""
+    safe_name = Path(filename).name
+    pdf_path  = OUTPUT_DIR / safe_name
     if not pdf_path.exists():
         return JSONResponse(status_code=404, content={"error": "File not found."})
-
     return FileResponse(pdf_path, media_type="application/pdf", filename=safe_name)
 
 
 @app.get("/download-zip")
-async def download_zip() -> StreamingResponse:
-    """Serve a zip of all per-song PDFs for playlist jobs.
+async def download_zip(job_id: str) -> StreamingResponse:
+    """Build and stream a zip of per-song PDFs for a playlist job.
 
-    Only valid after a completed playlist job with one_per_song=True.
-    Returns 404 if no per-song PDFs are available.
+    The worker stores the filenames in Redis; this endpoint reads them and
+    streams the zip without writing it to disk.
     """
-    if not job_pdf_paths:
-        return JSONResponse(status_code=404, content={"error": "No zip available."})
+    raw = await _redis.get(f"job:{job_id}:zip_files")
+    if not raw:
+        return JSONResponse(status_code=404, content={"error": "No zip available for this job."})
 
+    filenames  = json.loads(raw)
     zip_buffer = BytesIO()
     with zipfile.ZipFile(zip_buffer, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for pdf_path in job_pdf_paths:
+        for name in filenames:
+            pdf_path = OUTPUT_DIR / name
             if pdf_path.exists():
-                zf.write(pdf_path, arcname=pdf_path.name)
-    zip_buffer.seek(0)  # CRITICAL: seek to start before StreamingResponse reads — omitting produces 0-byte download
+                zf.write(pdf_path, arcname=name)
+    zip_buffer.seek(0)
 
     return StreamingResponse(
         zip_buffer,
@@ -218,7 +145,6 @@ async def download_zip() -> StreamingResponse:
 
 
 # ---------------------------------------------------------------------------
-# Static files — MUST be mounted LAST, after all API routes.
-# Mounting at "/" before routes would shadow /process, /stream, /download.
+# Static files — MUST be mounted last, after all API routes.
 # ---------------------------------------------------------------------------
 app.mount("/", StaticFiles(directory="src/static", html=True), name="static")

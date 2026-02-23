@@ -1,12 +1,19 @@
 #!/bin/sh
-# entrypoint.sh — downloads the whisper model to /models volume on first run,
-# then exec's CMD (uvicorn) as PID 1.
-# Source: Docker official ENTRYPOINT best practices
+# entrypoint.sh — prepares transcription models (worker mode only), then
+# exec's CMD as PID 1.  The API role skips model setup entirely.
 set -e
 
-MODEL="${WHISPER_MODEL:-small}"
+ROLE="${ROLE:-worker}"
 
-# Validate against supported model allowlist — fail fast on typos
+if [ "$ROLE" = "api" ]; then
+    echo "API mode — skipping model setup."
+    exec "$@"
+fi
+
+# ── Worker mode: ensure both transcription models are ready ────────────────
+
+# whisper.cpp model (English / auto-detect)
+MODEL="${WHISPER_MODEL:-large-v3-turbo}"
 case "$MODEL" in
   small|medium|large-v3-turbo) ;;
   *)
@@ -20,24 +27,20 @@ MODEL_FILE="/models/ggml-${MODEL}.bin"
 MODEL_URL="https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-${MODEL}.bin"
 
 if [ ! -f "${MODEL_FILE}" ]; then
-    echo "Whisper model '${MODEL}' not found in volume. Downloading..."
+    echo "Downloading whisper model '${MODEL}'..."
     mkdir -p /models
-    # --location follows HuggingFace redirects; --fail exits non-zero on HTTP error
     curl --location --fail --progress-bar \
-         --output "${MODEL_FILE}" \
-         "${MODEL_URL}" \
+         --output "${MODEL_FILE}" "${MODEL_URL}" \
     || (
-        echo "First attempt failed. Retrying in 30s (HuggingFace rate limit)..."
+        echo "First attempt failed. Retrying in 30s..."
         sleep 30
         curl --location --fail --progress-bar \
-             --output "${MODEL_FILE}" \
-             "${MODEL_URL}"
+             --output "${MODEL_FILE}" "${MODEL_URL}"
     ) \
-    || { echo "ERROR: Could not download model '${MODEL}'. Remove partial file and retry."; rm -f "${MODEL_FILE}"; exit 1; }
+    || { echo "ERROR: Could not download '${MODEL}'."; rm -f "${MODEL_FILE}"; exit 1; }
     echo "Model ready: ${MODEL_FILE}"
 else
-    echo "Whisper model '${MODEL}' found at ${MODEL_FILE} — skipping download."
+    echo "Whisper model '${MODEL}' found — skipping download."
 fi
 
-# exec replaces this shell with CMD so uvicorn becomes PID 1 and receives SIGTERM on docker stop
 exec "$@"
