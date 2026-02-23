@@ -117,19 +117,29 @@ def run_playlist_pipeline(
     ).strip() or "Playlist"
 
     def _process_song(idx: int, entry: dict) -> tuple:
-        """Download and transcribe one song. Returns (idx, meta, text)."""
+        """Fetch lyrics or download+transcribe one song. Returns (idx, meta, text).
+
+        Tries the lyrics API first using the title/artist already known from
+        the playlist entry — no audio download needed when lyrics are found.
+        Only falls back to downloading + Whisper when the API has no match.
+        """
         from sources.base import TrackMetadata
         song_url = entry.get("url") or entry.get("webpage_url", "")
         song_title = entry.get("title") or f"Track {idx}"
         artist_raw = entry.get("uploader", "") or entry.get("channel", "") or ""
-        notify(f"Song {idx}/{total}: Downloading — {song_title}")
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            wav_path = source.download(song_url, Path(tmp_dir))
-            notify(f"Song {idx}/{total}: Transcribing — {song_title}")
-            text = _auto_romanize(
-                fetch_lyrics(song_title, artist_raw)
-                or transcribe(wav_path, language=language)
-            )
+
+        # Try lyrics API first — skips audio download entirely if found
+        notify(f"Song {idx}/{total}: {song_title}")
+        text = fetch_lyrics(song_title, artist_raw)
+
+        if not text:
+            # Lyrics not found: download audio and transcribe
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                wav_path = source.download(song_url, Path(tmp_dir))
+                text = transcribe(wav_path, language=language)
+
+        text = _auto_romanize(text)
+
         safe_title = "".join(
             c for c in song_title if c.isascii() and (c.isalnum() or c in " -_")
         ).strip() or f"Track_{idx}"
@@ -141,12 +151,13 @@ def run_playlist_pipeline(
             artist=safe_artist,
             duration_sec=int(entry.get("duration", 0) or 0),
         )
-        notify(f"Song {idx}/{total}: Done — {song_title}")
         return idx, meta, text
 
     results_by_idx: dict[int, tuple] = {}
     errors: list[tuple] = []
+    done_count = 0
 
+    notify(f"Processing {total} songs in parallel...")
     with ThreadPoolExecutor(max_workers=3) as pool:
         futures = {
             pool.submit(_process_song, idx, entry): (idx, entry)
@@ -158,9 +169,12 @@ def run_playlist_pipeline(
             try:
                 _, meta, text = fut.result()
                 results_by_idx[idx] = (meta, text)
+                done_count += 1
+                notify(f"Done {done_count}/{total}: {song_title}")
             except Exception as exc:
                 errors.append((song_title, exc))
-                notify(f"Skipped ({idx}/{total}): {song_title} — {type(exc).__name__}")
+                done_count += 1
+                notify(f"Skipped {done_count}/{total}: {song_title}")
 
     # Restore playlist order before generating PDF
     results = [results_by_idx[i] for i in sorted(results_by_idx)]

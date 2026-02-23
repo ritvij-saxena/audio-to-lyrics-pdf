@@ -1,3 +1,4 @@
+import os
 import re
 
 # YouTube video title noise — phrases that appear in music video titles
@@ -15,18 +16,28 @@ _YOUTUBE_NOISE = re.compile(
 
 
 def fetch_lyrics(title: str, artist: str = "") -> str | None:
-    """Fetch lyrics from online sources (Musixmatch, Lrclib, Genius) via syncedlyrics.
+    """Fetch lyrics, trying sources in priority order.
+
+    Priority:
+      1. lyricsgenius — if GENIUS_TOKEN env var is set (opt-in, better quality)
+      2. syncedlyrics — Musixmatch → Lrclib → Genius (no account needed, default)
+      3. Returns None → caller falls back to Whisper transcription
 
     Tries progressively shorter/cleaner queries so noisy YouTube video titles
     (e.g. "T-Series Ullu Ka Pattha Full Video Song  Jagga Jasoos  Ranbir...")
     still find the right song.
-
-    Returns plain-text lyrics string if found, None if not found or on any error.
-    Caller should fall back to Whisper transcription when None is returned.
     """
     if not title:
         return None
 
+    # 1. lyricsgenius (optional, better quality — set GENIUS_TOKEN to enable)
+    genius_token = os.environ.get("GENIUS_TOKEN", "").strip()
+    if genius_token:
+        result = _fetch_lyricsgenius(title, artist, genius_token)
+        if result:
+            return result
+
+    # 2. syncedlyrics (no account needed)
     try:
         import syncedlyrics
         for query in _build_queries(title, artist):
@@ -38,6 +49,42 @@ def fetch_lyrics(title: str, artist: str = "") -> str | None:
     except Exception:
         pass
     return None
+
+
+def _fetch_lyricsgenius(title: str, artist: str, token: str) -> str | None:
+    """Fetch from Genius using the official API via lyricsgenius library.
+
+    Requires GENIUS_TOKEN env var. Get a free token at genius.com/api-clients
+    (free account required — optional upgrade for better lyrics quality).
+    """
+    try:
+        import lyricsgenius
+        genius = lyricsgenius.Genius(
+            token,
+            quiet=True,
+            skip_non_songs=True,
+            retries=1,
+            timeout=10,
+        )
+        # Try with artist first, then title-only if no match
+        for query_artist in ([artist, ""] if artist else [""]):
+            song = genius.search_song(title, query_artist)
+            if song and song.lyrics:
+                return _clean_lyricsgenius_output(song.lyrics)
+    except Exception:
+        pass
+    return None
+
+
+def _clean_lyricsgenius_output(text: str) -> str:
+    """Clean lyricsgenius output: strip section headers, embed footer."""
+    # Strip [Verse 1], [Chorus], [Bridge] etc. section markers
+    text = re.sub(r"\[.*?\]", "\n", text)
+    # Strip trailing embed/contributor footer
+    text = re.sub(r"\d+EmbedShare.*$", "", text, flags=re.DOTALL)
+    text = re.sub(r"You might also like.*$", "", text, flags=re.DOTALL)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
 
 
 def _build_queries(title: str, artist: str) -> list[str]:

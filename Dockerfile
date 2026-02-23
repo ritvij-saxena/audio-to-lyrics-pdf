@@ -39,7 +39,7 @@ COPY --from=builder /build/build/bin/whisper-cli /usr/local/bin/whisper-cli
 
 # Install Python dependencies (no version pin on yt-dlp — it updates to fix YouTube breakage)
 # indic-transliteration: Devanagari → romanized Hinglish conversion for Hindi songs.
-RUN pip install --no-cache-dir yt-dlp fpdf2 "fastapi[standard]" sse-starlette redis indic-transliteration syncedlyrics
+RUN pip install --no-cache-dir yt-dlp fpdf2 "fastapi[standard]" sse-starlette redis indic-transliteration syncedlyrics lyricsgenius
 
 # Copy application source (created in Plan 02)
 COPY src/ /app/src/
