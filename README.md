@@ -127,3 +127,17 @@ class MySource(AudioSource):
 ```
 
 See `CLAUDE.md` for the full guide.
+
+---
+
+## Legal
+
+**Personal use only.** This tool is intended for personal, non-commercial, and educational use. It is not intended for redistribution of copyrighted content.
+
+**Copyright.** Songs, lyrics, and audio are the intellectual property of their respective rights holders. Fetching or transcribing lyrics for private study or accessibility purposes may be permitted under fair use / fair dealing doctrines in many jurisdictions, but this varies by country. You are solely responsible for ensuring your use complies with applicable copyright law and the terms of service of any platform you access.
+
+**No affiliation.** This project is not affiliated with, endorsed by, or sponsored by YouTube, Google, Genius, Musixmatch, or any other platform or rights holder referenced herein.
+
+**No warranty.** This software is provided "as is", without warranty of any kind, express or implied. The author(s) are not liable for any claim, damages, or other liability arising from the use of this software.
+
+**Third-party services.** Use of YouTube, Genius, and Musixmatch through this tool is subject to their respective terms of service. Users are responsible for compliance.
