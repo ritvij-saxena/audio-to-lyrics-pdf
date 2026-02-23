@@ -1,12 +1,9 @@
 services:
 
-  # Lightweight message broker: job queue + progress pub/sub.
   redis:
     image: redis:7-alpine
     restart: unless-stopped
 
-  # Thin API server: accepts jobs, streams SSE, serves downloads.
-  # No model files needed — workers own transcription.
   api:
     build: .
     image: audio-to-lyrics-pdf
@@ -20,18 +17,12 @@ services:
     volumes:
       - ${HOME}/Downloads:/output
 
-  # Job worker: downloads audio, transcribes, generates PDF.
-  # Scale with: docker compose up --scale worker=N
-  # Each replica processes one job at a time independently.
   worker:
     image: audio-to-lyrics-pdf
     environment:
       - ROLE=worker
       - REDIS_URL=redis://redis:6379
       - WHISPER_MODEL=${WHISPER_MODEL:-large-v3-turbo}
-      # Optional: set GENIUS_TOKEN for higher-quality lyrics (Genius API).
-      # Get a free token at https://genius.com/api-clients (free account required).
-      # Without this, syncedlyrics is used (no account needed, works by default).
       - GENIUS_TOKEN=${GENIUS_TOKEN:-}
     depends_on:
       - redis
